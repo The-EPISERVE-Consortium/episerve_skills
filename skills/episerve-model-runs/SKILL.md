@@ -87,11 +87,26 @@ assume. `episerve benchmark run-spec` fills only `prediction_length` and
 `prediction_offset` -- add the model's other required keys yourself (for
 `history_length` the number of rows in the input after the transformation SQL).
 
-The API server rejects a config that misses a required key or breaks a bound with
-`422` and lists every violation (`Invalid model config: ...`); fix the config
-and send it again. Servers without that check accept the run and the model
-container fails it a few seconds later with `config.json missing required key:
-'<name>'` -- the same fix applies.
+**Check the config before starting the run.** This starts nothing and is safe to
+repeat:
+
+```bash
+episerve check-config <model name or QID> '{"history_length": 512, "prediction_length": 182}'
+```
+
+It prints `valid`, the `problems` (one per violated rule, the parameter first) and
+`config` with the defaults filled in; the exit code is 1 when the config is
+invalid. Fix every problem and check again until `valid` is `true`. `valid: null`
+means the model's card declares no parameters, so nothing could be checked. An
+older `episerve` without this command: `curl -fsS -X POST
+$EPISERVE_API_URL/models/<model>/check-config -H 'Content-Type: application/json'
+-d '{"config": {...}}'`.
+
+`trigger-model-run` runs the same check and rejects a bad config with `422`,
+listing every violation (`Invalid model config: ...`). The model container
+checks its config too and fails the run a few seconds after the start (for
+example `config.json missing required key: '<name>'`) when the API could not
+check it.
 
 It returns `202` with a `run_id` (the Prefect flow-run UUID). Confirm a real
 `run_id` came back (not an error) before claiming success, and state it

@@ -66,9 +66,21 @@ pairs), `config` (a JSON object); optional: `model_tag` (default `latest`),
 `parameters.required`, each with its `type` and within `minimum` / `maximum` (or
 one of its `enum` values); optional ones take their `default`. With
 `additionalProperties: false` any other key is an error; `parameters.rules` lists
-cross-parameter constraints in words. A bad config answers `422`
-with every violation (`Invalid model config: ...`); fix it and send again.
-Use `curl -sS -w '\n%{http_code}\n'` instead of `-f` if you need to see the 422 body.
+cross-parameter constraints in words.
+
+**Check the config before starting the run** (starts nothing, safe to repeat):
+
+```bash
+curl -fsS -X POST "$API/models/<model name or QID>/check-config" \
+  -H 'Content-Type: application/json' \
+  -d '{"config": {"history_length": 512, "prediction_length": 182}}'
+```
+
+The answer has `valid`, `problems` (one per violated rule) and `config` with the
+defaults filled in. Fix every problem until `valid` is `true`; `valid: null` means
+the card declares no parameters. The run request itself runs the same check and
+answers `422` with every violation (`Invalid model config: ...`). Use
+`curl -sS -w '\n%{http_code}\n'` instead of `-f` if you need to see the 422 body.
 
 It returns `202` with a `run_id` (the Prefect flow-run UUID). Confirm a real
 `run_id` came back before claiming success and state it plainly.
