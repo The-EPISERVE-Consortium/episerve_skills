@@ -37,7 +37,7 @@ expired, `403` = the user lacks the right `runs`: report it, don't retry in a lo
 
 ## Find the pieces first
 
-`curl -fsS $API/models` (image / tag and `additional_properties`) and
+`curl -fsS $API/models` (image / tag, `parameters` = the JSON Schema of the config, `inputs` / `outputs`) and
 `curl -fsS $API/datasets`. Never invent a QID or an image name. For a
 benchmark's pinned data, take input and SQL from the run spec
 (`episerve-benchmarks-rest-fallback`) and keep them unchanged.
@@ -62,9 +62,11 @@ curl -fsS -X POST $API/model-runs \
 
 Required: `model_image`, `input_data_files` (list of `[source_uri, target_filename]`
 pairs), `config` (a JSON object); optional: `model_tag` (default `latest`),
-`data_transformation_sql`. `config` must contain every parameter the model marks
-`valueRequired: true` in `additional_properties`, within `minValue` / `maxValue`
-(`value` is not a default, usually `null`). A bad config answers `422`
+`data_transformation_sql`. `config` must contain every parameter in the model's
+`parameters.required`, each with its `type` and within `minimum` / `maximum` (or
+one of its `enum` values); optional ones take their `default`. With
+`additionalProperties: false` any other key is an error; `parameters.rules` lists
+cross-parameter constraints in words. A bad config answers `422`
 with every violation (`Invalid model config: ...`); fix it and send again.
 Use `curl -sS -w '\n%{http_code}\n'` instead of `-f` if you need to see the 422 body.
 

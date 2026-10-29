@@ -39,9 +39,10 @@ episerve list datasets    # dataset QIDs and their DOIP links
 ```
 
 Take the model image and the input from these listings -- never invent a QID
-or an image name. Each model lists its parameters in `additional_properties`
-(`name`, `valueRequired`, `minValue`, `maxValue`, `value` = default); see
-"The config" below. To run on a **benchmark's** pinned data, take the input and
+or an image name. Each model lists its parameters in `parameters`, a JSON
+Schema of the config (`properties` with `type`, `minimum` / `maximum`, `enum`,
+`default`, `description`; `required`); see "The config" below. `inputs` and
+`outputs` describe the files and columns the model reads and writes. To run on a **benchmark's** pinned data, take the input and
 SQL from `episerve benchmark run-spec <id>` instead (see
 `episerve-benchmarks`) and keep them unchanged.
 
@@ -69,12 +70,15 @@ required; `model_tag` and `data_transformation_sql` are optional.
 
 ### The config
 
-`config` must contain **every parameter the model marks `valueRequired: true`**
-(the `value` shown for it is not a default -- it is typically `null`), within its
-`minValue` / `maxValue`. Read them before building the request:
+`config` must contain **every parameter listed in the model's `parameters.required`**
+(they have no default), each with its declared `type` and within its `minimum` /
+`maximum` (or one of its `enum` values). Optional parameters take their `default`
+when left out. With `additionalProperties: false`, any other key is an error, so
+spell the names exactly. `parameters.rules` lists, in words, constraints between
+parameters and the data that you must keep too. Read them before building the request:
 
 ```bash
-episerve --raw list models      # find the model, read its additional_properties
+episerve --raw list models      # find the model, read its parameters
 ```
 
 Typical generic forecast models require `history_length` (rows of context) and
