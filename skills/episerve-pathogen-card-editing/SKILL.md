@@ -1,0 +1,115 @@
+---
+name: episerve-pathogen-card-editing
+description: Use only when the request explicitly asks to create or change an EPISERVE pathogen card on the platform -- add records from a publication, correct or exclude a record, mark records as checked, publish or withdraw a card, change its notes, title or subtypes, upload an edited card, or show who changed it. Writes to the live platform. Not triggered by default; reading cards is episerve-data-access.
+---
+
+# EPISERVE pathogen cards -- creating and changing them
+
+A pathogen card collects published estimates of epidemiological parameters of one pathogen; each
+estimate is a **record** (`ev-0001`, ...) with its source. Reading cards (`list pathogen-cards`,
+`pathogen-card show`, `pathogen-card evidence`) is in **`episerve-data-access`**; read that skill for
+what the fields mean. This skill changes cards through the `episerve` CLI. The API server applies
+the rules, validates and commits; you never edit the files in lakeFS.
+
+Only act if the request explicitly asks for a change. Every command below writes to the live platform,
+except those marked as reading and any command run with `--dry-run`.
+
+## Before you start
+
+- `command -v episerve && episerve --cli-version`. If `episerve pathogen-card add-record -h` fails, the client
+  is too old: say so and give the install line from `episerve-data-access`. Without the binary, use
+  **`episerve-pathogen-card-editing-rest-fallback`**.
+- Writes need a login whose user has the right `pathogen-cards`: `episerve login` (the token is saved in
+  `./.env`, valid for the day). `HTTP 401` = no or expired token; `HTTP 403` = the user lacks the right. Report
+  these verbatim. Don't retry them.
+- Take the QID from `episerve list pathogen-cards --status all`; never construct it.
+
+## What the server does on every change
+
+- New records get the next free id; ids are never reused or renumbered. Ids and `review` in your input are ignored.
+- A new record, and a record whose content changed, becomes `unchecked`.
+- A card with an unchecked record that is not excluded becomes `draft`. Adding a record to a published card
+  therefore sends it back to draft until the record is reviewed and the card is published again. Say so
+  when it happens (`status_changed: "published -> draft"` in the answer).
+- `card_version` goes up: the minor number when records were added, the patch number otherwise; a review alone
+  leaves it.
+- The card and its metadata record are validated. An invalid result is refused with `HTTP 422` and the
+  issues. **Nothing is written.**
+- One lakeFS commit per change, with the user's name. The catalog sync is started at once, so the page
+  shows the change within about a minute.
+
+Every write prints `qid`, `version` (the new commit), `card_version`, `status`, `status_changed`,
+`changed` (the ids touched), `valid`, `issues` and `sync`. Records are addressed by their id (`ev-0042`),
+not by the row number (`#`) of the catalog page.
+
+## Always dry-run first
+
+Run every change with `--dry-run` first, check the answer (and with `--show-card`, the resulting card),
+then run it again without `--dry-run`. A dry run writes nothing.
+
+## Commands
+
+```bash
+Q=Q8256210769484
+
+# records
+episerve pathogen-card add-record $Q record.json --dry-run      # one object or a list
+episerve pathogen-card update-record $Q ev-0042 '{"notes": "Table 2, row 3."}'   # merge patch; null removes a field
+episerve pathogen-card exclude $Q ev-0042 --reason "duplicate of ev-0017"         # never delete
+episerve pathogen-card include $Q ev-0042                        # use again; becomes unchecked
+
+# review and release
+episerve pathogen-card review $Q ev-0136 ev-0137                 # --unchecked takes the mark back
+episerve pathogen-card publish $Q                                # refused while a record is unchecked
+episerve pathogen-card withdraw $Q --reason "error in ev-0042"
+
+# the card itself
+episerve pathogen-card update $Q '{"notes": "..."}'              # pathogen, diseases, notes, display_name, description, license
+episerve pathogen-card add-subtype $Q xbb "Omicron XBB"          # rename-subtype keeps the id; remove-subtype only if unused
+episerve pathogen-card history $Q [ev-0042]                      # reading (needs a login): who changed what, when
+
+# a new card: the QID comes from the name, which never changes
+episerve pathogen-card create card.json --name pathogen-card-measles \
+  --display-name "Pathogen card: Measles" --license cc-by --description "..." --dry-run
+```
+
+`create` takes the card content (`pathogen`, `diseases`, `subtypes`, `records`, `notes`; spec
+`pathogen-card`, see the example `invented-pathogen.json` in `episerve_specs`); it answers `409` if a card
+with that name exists.
+
+## Adding the estimates of a publication
+
+1. Read the card (`pathogen-card show`) and check that the paper fits: same species, a parameter and unit of
+   the spec, the right denominator for a risk, not already on the card (search for the DOI).
+2. Declare any new subtype first (`add-subtype`).
+3. Write the records to a file: one record per estimate, one per row of a table by age group, sex or clinical
+   group (same `data_group`, the group in `context`). Copy only what the paper states, name the table or page
+   in `notes`, and give `source` with the DOI. Leave unknown values out.
+4. `add-record ... --dry-run`, read `issues` (warnings point at missing context or a value that does not fit
+   the distribution), then add for real.
+5. Tell the user which ids were added, that they are unchecked, and whether the card went back to draft.
+
+## Reviewing
+
+Mark a record as `checked` only after comparing it with the source: value, unit, parameter, subtype,
+location, dates and sample size. **Do not review records you wrote yourself in this task.** Leave that
+to a person, even though the server would accept it. Don't `publish` unless the request says so.
+
+## Editing the whole card in a file
+
+```bash
+episerve pathogen-card export $Q -o card.json     # reading: prints "version"
+# edit card.json
+episerve pathogen-card put $Q card.json --base <version> --dry-run
+```
+
+Records without an `id` are new; changed records become unchecked; a missing record is refused (exclude it
+instead); `review`, `card` and `conformsTo` in the file are ignored. `HTTP 409` means the card changed since
+`<version>`: export again and redo the edit. Don't force it.
+
+## Verifying
+
+Quote the `version` and `changed` of each write. After the sync,
+`episerve pathogen-card evidence $Q --include-excluded` shows the records. To see a change at once, use
+`--commit <version>`. On failure the CLI prints `HTTP <code>: <body>` on stderr. Quote it; don't claim a change
+that was refused.

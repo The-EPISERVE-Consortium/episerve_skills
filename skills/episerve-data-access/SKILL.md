@@ -1,6 +1,6 @@
 ---
 name: episerve-data-access
-description: Use only when the request explicitly asks to look something up on the live EPISERVE platform -- check platform health, list datasets / models / model runs, read an item's catalog record by QID, read a pathogen card (epidemiological parameters with sources) or validate a card file, list an FDO's components, or download a component (latest version). Read-only. Not triggered by default and not implied by EPISERVE_* env vars being present. Starting a model run is episerve-model-runs; benchmarks are episerve-benchmarks.
+description: Use only when the request explicitly asks to look something up on the live EPISERVE platform -- check platform health, list datasets / models / model runs, read an item's catalog record by QID, read a pathogen card (epidemiological parameters with sources) or validate a card file, list an FDO's components, or download a component (latest version). Read-only; changing a pathogen card is episerve-pathogen-card-editing. Not triggered by default and not implied by EPISERVE_* env vars being present. Starting a model run is episerve-model-runs; benchmarks are episerve-benchmarks.
 ---
 
 # EPISERVE data access
@@ -26,6 +26,7 @@ This skill is **read-only**. Use it to find and fetch; the other skills act:
 | Check platform health; list datasets / models / model-runs | **this skill** |
 | Get an item's **CKAN catalog record** | **this skill** |
 | Read a **pathogen card** (epidemiological parameters of a pathogen, each with its source); validate a card file | **this skill** |
+| **Create or change** a pathogen card: add, correct, exclude or review records, publish | **`episerve-pathogen-card-editing`** |
 | List an FDO's components / download a component **at its latest version** | **this skill** -- HTTP, streamed, handles large files |
 | **Start a model run** and follow it to its result | **`episerve-model-runs`** |
 | List benchmarks, read a leaderboard, add a run to a leaderboard, design a benchmark | **`episerve-benchmarks`** |
