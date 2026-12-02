@@ -31,7 +31,7 @@ JSON=(-H "Content-Type: application/json")
 
 Every write takes `?dry_run=true`: the server validates, writes nothing, and the answer also contains `card` and
 `fdo`. Errors: 401/403 (token or right), 404 (unknown card, record or subtype), 409 (the card changed since
-`base`, or the card exists already), 422 (refused; nothing written; `detail.issues` lists validation errors).
+`base`, the card exists already, or the repository has uncommitted changes), 422 (refused; nothing written; `detail.issues` lists validation errors).
 
 | CLI | curl |
 |---|---|

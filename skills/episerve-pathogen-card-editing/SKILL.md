@@ -115,3 +115,5 @@ Quote the `version` and `changed` of each write. After the sync,
 `episerve pathogen-card evidence $Q --include-excluded` shows the records. To see a change at once, use
 `--commit <version>`. On failure the CLI prints `HTTP <code>: <body>` on stderr. Quote it; don't claim a change
 that was refused.
+`HTTP 409` with "uncommitted changes" means someone left files uncommitted in the lakeFS repository; nothing was
+written. Report it to the user; it needs an administrator, not a retry.
