@@ -157,9 +157,9 @@ episerve validate pathogen-card.json --spec pathogen-card                # check
 - Risks have a fixed denominator: `hospitalisation_risk` and `case_fatality_risk` of cases, `icu_risk`,
   `ventilation_risk` and `hospital_fatality_risk` of hospitalised patients, `icu_fatality_risk` of ICU
   patients, `ventilation_fatality_risk` of ventilated patients. Read the record's `notes` for who was counted.
-- To select records by group, the API takes `age=<years>` (records whose age group contains it), `sex=` and
-  `population=` on `/pathogen-cards/<QID>/evidence` (see `episerve-data-access-rest-fallback`); the CLI has no
-  flags for them yet, so filter its JSON output on `context` instead.
+- To select records by group, pass `--age <years>` (records whose age group contains it; records without an
+  age group are left out), `--sex female|male` or `--population <group>` to `evidence`, e.g.
+  `episerve pathogen-card evidence Q8256210769484 --parameter hospitalisation_risk --age 85`.
 - The answer's `version` is the commit it was read at; pass it to `--commit` to read exactly that state again.
 - `validate` sends the file to the API server and prints `valid` and `issues`; it exits non-zero if the file is
   invalid. It does not change anything on the platform.
