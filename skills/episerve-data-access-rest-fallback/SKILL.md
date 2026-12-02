@@ -37,7 +37,7 @@ calls below needs a login. Interactive API docs: `$API/docs`, schema `$API/opena
 | `episerve item download Q… <id> -o f` | `curl -fsS -o f $DOIP/doip/retrieve/Q…/<id>` |
 | `episerve list pathogen-cards [--status all]` | `curl -fsS "$API/pathogen-cards?status=all"` (default `published`) |
 | `episerve pathogen-card show Q…` | `curl -fsS $API/pathogen-cards/Q…` |
-| `episerve pathogen-card evidence Q… [filters]` | `curl -fsS "$API/pathogen-cards/Q…/evidence?parameter=…&subtype=…&include_excluded=true"` |
+| `episerve pathogen-card evidence Q… [filters]` | `curl -fsS "$API/pathogen-cards/Q…/evidence?parameter=…&subtype=…&age=…&sex=…&population=…&include_excluded=true"` |
 | `--commit <c>` on either | add `version=<c>` to the query |
 | `episerve validate f.json --spec pathogen-card` | `curl -fsS -X POST $API/validate/pathogen-card -H 'Content-Type: application/json' -d @f.json` |
 
@@ -61,6 +61,9 @@ curl -fsS $API/pathogen-cards/Q0591625990785 | jq '{status, valid, subtypes: .ca
 curl -fsS "$API/pathogen-cards/Q0591625990785/evidence?parameter=reproduction_number&subtype=h3n2" \
   | jq '.status, (.records[] | {id, summary, unit, reproduction_type, review, doi: .source.doi})'
 # subtype=none -> records without a subtype
+# a group of people: age=85 (age group containing 85), sex=female|male, population=icu|ventilated|died|...
+curl -fsS "$API/pathogen-cards/Q8256210769484/evidence?parameter=hospitalisation_risk&age=85" \
+  | jq '.records[] | {id, value: .summary.mean, unit, group: .context, doi: .source.doi}'
 ```
 
 Rules carried over from the CLI skill:

@@ -150,6 +150,16 @@ episerve validate pathogen-card.json --spec pathogen-card                # check
 - Reproduction numbers carry `reproduction_type`: `basic` (R0), `effective` (Rt) or `mixed` (a summary over
   estimates of both kinds, e.g. a review median). A record with `method.study_type: systematic_review` is a
   summary of other studies, not a single study.
+- `context` says which group of people a record describes: `age_min`/`age_max` (years; no `age_max` = open
+  group such as 80+), `sex`, and `population` (`icu`, `no_icu`, `ventilated`, `not_ventilated`, `died`,
+  `survived`). A record without them is about everyone in the study. Always name the group with the value
+  ("48% of cases aged 80+ were hospitalised"), and never compare records of different groups as if alike.
+- Risks have a fixed denominator: `hospitalisation_risk` and `case_fatality_risk` of cases, `icu_risk`,
+  `ventilation_risk` and `hospital_fatality_risk` of hospitalised patients, `icu_fatality_risk` of ICU
+  patients, `ventilation_fatality_risk` of ventilated patients. Read the record's `notes` for who was counted.
+- To select records by group, the API takes `age=<years>` (records whose age group contains it), `sex=` and
+  `population=` on `/pathogen-cards/<QID>/evidence` (see `episerve-data-access-rest-fallback`); the CLI has no
+  flags for them yet, so filter its JSON output on `context` instead.
 - The answer's `version` is the commit it was read at; pass it to `--commit` to read exactly that state again.
 - `validate` sends the file to the API server and prints `valid` and `issues`; it exits non-zero if the file is
   invalid. It does not change anything on the platform.
