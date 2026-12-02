@@ -7,7 +7,7 @@ Codex, pi and other agents that read `SKILL.md`.
 
 | Skill | Use it to | Risk |
 |---|---|---|
-| [`episerve-data-access`](skills/episerve-data-access/SKILL.md) | check health, list datasets / models / runs, read a CKAN record, list and download components (latest version) — `episerve` CLI | read-only |
+| [`episerve-data-access`](skills/episerve-data-access/SKILL.md) | check health, list datasets / models / runs, read a CKAN record, list and download components (latest version), read pathogen cards — `episerve` CLI | read-only |
 | [`episerve-model-runs`](skills/episerve-model-runs/SKILL.md) | start a forecast model run, follow its status, fetch the predictions — `episerve trigger-model-run`, `list runs`, `run show` | uses cluster resources, not undoable |
 | [`episerve-benchmarks`](skills/episerve-benchmarks/SKILL.md) | list benchmarks, read leaderboards, get the run spec, add a run to a leaderboard, design and finalize benchmarks — `episerve benchmark …` | writes; `finalize` is irreversible |
 | [`doip-fdo-access`](skills/doip-fdo-access/SKILL.md) | native DOIP 2.0 operations on an FDO: version history, version-pinned retrieve, update, invoke, purge — `episerve-doip-cli` | writes to live FDOs |
@@ -23,7 +23,7 @@ does not want to install it.
 
 | Fallback | Backends | Not covered |
 |---|---|---|
-| `episerve-data-access-rest-fallback` | API server, CKAN `package_show`, DOIP HTTP gateway | nothing |
+| `episerve-data-access-rest-fallback` | API server (incl. `/pathogen-cards*`, `/validate`), CKAN `package_show`, DOIP HTTP gateway | nothing |
 | `episerve-model-runs-rest-fallback` | API server (`/auth/token`, `/model-runs`), DOIP gateway for results | nothing |
 | `episerve-benchmarks-rest-fallback` | API server (`/benchmarks*`) | nothing |
 | `doip-fdo-access-rest-fallback` | DOIP HTTP gateway: `retrieve`, `versions`, `?version=`, `purge` | `update`, `invoke`, `hello`, `list_ops` (native DOIP only) |

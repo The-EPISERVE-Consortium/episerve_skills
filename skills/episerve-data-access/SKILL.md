@@ -1,6 +1,6 @@
 ---
 name: episerve-data-access
-description: Use only when the request explicitly asks to look something up on the live EPISERVE platform -- check platform health, list datasets / models / model runs, read an item's catalog record by QID, list an FDO's components, or download a component (latest version). Read-only. Not triggered by default and not implied by EPISERVE_* env vars being present. Starting a model run is episerve-model-runs; benchmarks are episerve-benchmarks.
+description: Use only when the request explicitly asks to look something up on the live EPISERVE platform -- check platform health, list datasets / models / model runs, read an item's catalog record by QID, read a pathogen card (epidemiological parameters with sources) or validate a card file, list an FDO's components, or download a component (latest version). Read-only. Not triggered by default and not implied by EPISERVE_* env vars being present. Starting a model run is episerve-model-runs; benchmarks are episerve-benchmarks.
 ---
 
 # EPISERVE data access
@@ -25,6 +25,7 @@ This skill is **read-only**. Use it to find and fetch; the other skills act:
 |---|---|
 | Check platform health; list datasets / models / model-runs | **this skill** |
 | Get an item's **CKAN catalog record** | **this skill** |
+| Read a **pathogen card** (epidemiological parameters of a pathogen, each with its source); validate a card file | **this skill** |
 | List an FDO's components / download a component **at its latest version** | **this skill** -- HTTP, streamed, handles large files |
 | **Start a model run** and follow it to its result | **`episerve-model-runs`** |
 | List benchmarks, read a leaderboard, add a run to a leaderboard, design a benchmark | **`episerve-benchmarks`** |
@@ -111,12 +112,47 @@ from the listing rather than constructing it.
 
 ## Reads
 
-`health`, `list`, `item show`, `item list-components`, `item download` are
+`health`, `list`, `item show`, `item list-components`, `item download`,
+`pathogen-card show`, `pathogen-card evidence` and `validate` are
 safe whenever the request asks. `item download` writes the file at the `-o`
 path (omit `-o` and it streams to stdout -- always use `-o`, pointing at the
 output directory the task specifies, or the current directory). After a
 download, `ls -la` the file to confirm it arrived with non-zero size. Never
 report a file as downloaded without checking.
+
+## Pathogen cards
+
+A pathogen card collects published estimates of epidemiological parameters of one pathogen (incubation period,
+serial interval, generation time, reproduction number, ...). Each estimate is a **record** with its source.
+
+```bash
+episerve list pathogen-cards                     # published cards; --status draft | all
+episerve pathogen-card show Q0591625990785       # whole document + validation result
+episerve pathogen-card evidence Q0591625990785 --parameter incubation_period
+episerve pathogen-card evidence Q0591625990785 --subtype h3n2
+episerve pathogen-card evidence Q0591625990785 --subtype none            # records without a subtype
+episerve pathogen-card evidence Q0591625990785 --include-excluded        # also records marked not to use
+episerve pathogen-card show Q0591625990785 --commit <commit>              # a pinned version
+episerve validate pathogen-card.json --spec pathogen-card                # check a local card file
+```
+
+- `list pathogen-cards` shows only **published** cards by default. A card that is still in work has status
+  `draft`; find it with `--status all`. Take the QID from that list, never construct it.
+- **Check `status` before you quote a value.** `draft` means the card has not been reviewed; say so in your
+  answer. Per record, `review` tells whether it was compared with the source (`checked`) or not.
+- `show` returns the document under `card` plus `valid` and `issues`. Warnings in `issues` do not make the
+  card invalid. `card.subtypes` lists the subtype ids the card declares, e.g. `h1n1pdm09`, `h3n2`; use one of
+  those ids for `--subtype`. An id like `a-unspecified` means pooled estimates that are not specific to a subtype.
+- `evidence` hides records with an `excluded_reason` unless you pass `--include-excluded`; mention it if you used it.
+- Report the value together with its statistic and unit (`summary.mean`, `summary.median`, ... and `unit`),
+  the interval in `summary.uncertainty` (with its `level`) or `summary.quantiles`, and the `source` (DOI).
+  Different records can disagree; give the range and the sources rather than averaging them yourself.
+- Reproduction numbers carry `reproduction_type`: `basic` (R0), `effective` (Rt) or `mixed` (a summary over
+  estimates of both kinds, e.g. a review median). A record with `method.study_type: systematic_review` is a
+  summary of other studies, not a single study.
+- The answer's `version` is the commit it was read at; pass it to `--commit` to read exactly that state again.
+- `validate` sends the file to the API server and prints `valid` and `issues`; it exits non-zero if the file is
+  invalid. It does not change anything on the platform.
 
 ## Reading only part of a large file
 

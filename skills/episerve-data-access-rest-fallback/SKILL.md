@@ -1,6 +1,6 @@
 ---
 name: episerve-data-access-rest-fallback
-description: Use only when the request explicitly asks to look something up on the live EPISERVE platform (health, list datasets / models / model runs, a CKAN record by QID, an FDO's components, download a component) AND the `episerve` CLI is not installed or the user does not want to install it. Same reads as episerve-data-access, done with curl against the REST endpoints. Read-only. Not triggered by default.
+description: Use only when the request explicitly asks to look something up on the live EPISERVE platform (health, list datasets / models / model runs, a CKAN record by QID, a pathogen card, an FDO's components, download a component) AND the `episerve` CLI is not installed or the user does not want to install it. Same reads as episerve-data-access, done with curl against the REST endpoints. Read-only. Not triggered by default.
 ---
 
 # EPISERVE data access -- REST fallback
@@ -35,6 +35,11 @@ calls below needs a login. Interactive API docs: `$API/docs`, schema `$API/opena
 | `episerve item show Q…` | `curl -fsS "$CKAN/api/3/action/package_show?id=<qid lower-case>"` -> `.result` |
 | `episerve item list-components Q…` | `curl -fsS $DOIP/doip/retrieve/Q…` -> `.kernel["fdo:hasComponent"]` |
 | `episerve item download Q… <id> -o f` | `curl -fsS -o f $DOIP/doip/retrieve/Q…/<id>` |
+| `episerve list pathogen-cards [--status all]` | `curl -fsS "$API/pathogen-cards?status=all"` (default `published`) |
+| `episerve pathogen-card show Q…` | `curl -fsS $API/pathogen-cards/Q…` |
+| `episerve pathogen-card evidence Q… [filters]` | `curl -fsS "$API/pathogen-cards/Q…/evidence?parameter=…&subtype=…&include_excluded=true"` |
+| `--commit <c>` on either | add `version=<c>` to the query |
+| `episerve validate f.json --spec pathogen-card` | `curl -fsS -X POST $API/validate/pathogen-card -H 'Content-Type: application/json' -d @f.json` |
 
 ```bash
 curl -fsS $API/model-runs | jq '.[] | {qid, status, model_name}'
@@ -50,6 +55,14 @@ curl -fsS -o ./predictions.tsv $DOIP/doip/retrieve/Q1748526042817/output/predict
 ls -la ./predictions.tsv
 ```
 
+```bash
+# pathogen card: status first, then the records of one parameter and subtype
+curl -fsS $API/pathogen-cards/Q0591625990785 | jq '{status, valid, subtypes: .card.subtypes}'
+curl -fsS "$API/pathogen-cards/Q0591625990785/evidence?parameter=reproduction_number&subtype=h3n2" \
+  | jq '.status, (.records[] | {id, summary, unit, reproduction_type, review, doi: .source.doi})'
+# subtype=none -> records without a subtype
+```
+
 Rules carried over from the CLI skill:
 - A QID is `Q` + digits, an opaque string. Take it from a listing or from the
   request; never invent one.
@@ -63,6 +76,9 @@ Rules carried over from the CLI skill:
 - A just-finished run appears in the catalog after about a minute.
 - Restricted datasets (`access = restricted`): the component download answers
   401/403 without a signed link. Report that; don't look for a way around it.
+- Pathogen cards: read the section "Pathogen cards" of `episerve-data-access` for how to interpret them
+  (a `draft` card is unreviewed, say so; `subtype` ids come from `card.subtypes`; `reproduction_type`
+  `basic` / `effective` / `mixed`; excluded records are hidden unless `include_excluded=true`).
 
 ## Reading only part of a large file
 
