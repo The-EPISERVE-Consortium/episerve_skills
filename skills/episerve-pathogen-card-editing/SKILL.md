@@ -39,7 +39,9 @@ except those marked as reading and any command run with `--dry-run`.
   shows the change within about a minute.
 
 Every write prints `qid`, `version` (the new commit), `card_version`, `status`, `status_changed`,
-`changed` (the ids touched), `valid`, `issues` and `sync`. Records are addressed by their id (`ev-0042`),
+`changed` (the ids touched), `valid`, `issues`, `other_warnings` and `sync`. `issues` holds every error and
+the warnings of the card itself and of the records the change touched. `other_warnings` counts the
+warnings of all other records; `pathogen-card show` lists them. Records are addressed by their id (`ev-0042`),
 not by the row number (`#`) of the catalog page.
 
 ## Always dry-run first
