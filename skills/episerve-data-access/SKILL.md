@@ -132,7 +132,8 @@ episerve pathogen-card show Q0591625990785       # whole document + validation r
 episerve pathogen-card evidence Q0591625990785 --parameter incubation_period
 episerve pathogen-card evidence Q0591625990785 --subtype h3n2
 episerve pathogen-card evidence Q0591625990785 --subtype none            # records without a subtype
-episerve pathogen-card evidence Q0591625990785 --include-excluded        # also records marked not to use
+episerve pathogen-card evidence Q8256210769484 --category severity       # transmission | infection_course | clinical_course | severity
+episerve pathogen-card evidence Q0591625990785 --include-excluded        # also records not in use (excluded, superseded)
 episerve pathogen-card show Q0591625990785 --commit <commit>              # a pinned version
 episerve validate pathogen-card.json --spec pathogen-card                # check a local card file
 ```
@@ -144,7 +145,14 @@ episerve validate pathogen-card.json --spec pathogen-card                # check
 - `show` returns the document under `card` plus `valid` and `issues`. Warnings in `issues` do not make the
   card invalid. `card.subtypes` lists the subtype ids the card declares, e.g. `h1n1pdm09`, `h3n2`; use one of
   those ids for `--subtype`. An id like `a-unspecified` means pooled estimates that are not specific to a subtype.
-- `evidence` hides records with an `excluded_reason` unless you pass `--include-excluded`; mention it if you used it.
+- `evidence` hides records with an `excluded_reason` or a `superseded_by` (the same data is in the record it
+  names) unless you pass `--include-excluded`; mention it if you used it. Never count a superseded record
+  as separate evidence.
+- Every parameter belongs to one category, listed in the answer under `categories`: `transmission`
+  (reproduction number, offspring distribution, generation time, serial interval, presymptomatic
+  transmission), `infection_course` (incubation, latent, infectious period), `clinical_course` (delays and
+  stays in hospital and ICU) and `severity` (the risks). Use `--category` for questions like "how severe is
+  it" instead of listing parameters yourself.
 - Report the value together with its statistic and unit (`summary.mean`, `summary.median`, ... and `unit`),
   the interval in `summary.uncertainty` (with its `level`) or `summary.quantiles`, and the `source` (DOI).
   Different records can disagree; give the range and the sources rather than averaging them yourself.

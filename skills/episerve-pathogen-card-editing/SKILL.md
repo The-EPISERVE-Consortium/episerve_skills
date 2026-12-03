@@ -28,7 +28,7 @@ except those marked as reading and any command run with `--dry-run`.
 
 - New records get the next free id; ids are never reused or renumbered. Ids and `review` in your input are ignored.
 - A new record, and a record whose content changed, becomes `unchecked`.
-- A card with an unchecked record that is not excluded becomes `draft`. Adding a record to a published card
+- A card with an unchecked record in use (neither excluded nor superseded) becomes `draft`. Adding a record to a published card
   therefore sends it back to draft until the record is reviewed and the card is published again. Say so
   when it happens (`status_changed: "published -> draft"` in the answer).
 - `card_version` goes up: the minor number when records were added, the patch number otherwise; a review alone
@@ -44,6 +44,17 @@ the warnings of the card itself and of the records the change touched. `other_wa
 warnings of all other records; `pathogen-card show` lists them. Records are addressed by their id (`ev-0042`),
 not by the row number (`#`) of the catalog page.
 
+## Repeats: supersede, do not delete
+
+Records are never deleted; model runs refer to them by id. If two records report the same estimate from
+the same data (a preprint and its journal paper, an interim and a final report, a database import and the
+paper it copies), keep the more complete or later one in use and run `supersede <old> --by <kept>`. The
+validation warns about probable repeats ("repeats ev-…", "may report the same data as ev-…") in `issues`
+when a record is added. Do not act on the warning by yourself: show it to the user and let them decide
+between `supersede`, the same `data_group` (estimates that only share data, e.g. rows of one table) or
+leaving both. An older estimate is not a repeat just because a newer one exists: other variants,
+countries, periods or groups of people stay in use. Superseding is not reviewing: it keeps the review mark.
+
 ## Always dry-run first
 
 Run every change with `--dry-run` first, check the answer (and with `--show-card`, the resulting card),
@@ -57,8 +68,9 @@ Q=Q8256210769484
 # records
 episerve pathogen-card add-record $Q record.json --dry-run      # one object or a list
 episerve pathogen-card update-record $Q ev-0042 '{"notes": "Table 2, row 3."}'   # merge patch; null removes a field
-episerve pathogen-card exclude $Q ev-0042 --reason "duplicate of ev-0017"         # never delete
-episerve pathogen-card include $Q ev-0042                        # use again; becomes unchecked
+episerve pathogen-card exclude $Q ev-0042 --reason "pooled over A and B"         # never delete
+episerve pathogen-card supersede $Q ev-0012 --by ev-0140         # ev-0140 reports the same data; ev-0012 no longer used
+episerve pathogen-card include $Q ev-0042                        # use again (undoes exclude/supersede); becomes unchecked
 
 # review and release
 episerve pathogen-card review $Q ev-0136 ev-0137                 # --unchecked takes the mark back

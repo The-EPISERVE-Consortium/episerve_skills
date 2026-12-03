@@ -38,6 +38,7 @@ Every write takes `?dry_run=true`: the server validates, writes nothing, and the
 | `add-record $Q record.json` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST "$API/pathogen-cards/$Q/records?dry_run=true" -d @record.json` |
 | `update-record $Q ev-0042 PATCH` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PATCH $API/pathogen-cards/$Q/records/ev-0042 -d '{"notes":"…"}'` |
 | `exclude $Q ev-0042 --reason R` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/pathogen-cards/$Q/records/ev-0042/exclude -d '{"reason":"…"}'` |
+| `supersede $Q ev-0012 --by ev-0140` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/pathogen-cards/$Q/records/ev-0012/supersede -d '{"by":"ev-0140"}'` |
 | `include $Q ev-0042` | `curl -fsS "${AUTH[@]}" -X POST $API/pathogen-cards/$Q/records/ev-0042/include` |
 | `review $Q ev-0136 ev-0137` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/pathogen-cards/$Q/review -d '{"records":["ev-0136","ev-0137"],"result":"checked"}'` |
 | `publish $Q` | `curl -fsS "${AUTH[@]}" -X POST $API/pathogen-cards/$Q/publish` |
