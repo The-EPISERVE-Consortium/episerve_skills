@@ -1,6 +1,6 @@
 ---
 name: episerve-data-access-rest-fallback
-description: Use only when the request explicitly asks to look something up on the live EPISERVE platform (health, list datasets / models / model runs, a CKAN record by QID, a pathogen card, an FDO's components, download a component) AND the `episerve` CLI is not installed or the user does not want to install it. Same reads as episerve-data-access, done with curl against the REST endpoints. Read-only. Not triggered by default.
+description: Use only when the request explicitly asks to look something up on the live EPISERVE platform (health, list datasets / models / model runs, a CKAN record by QID, a pathogen or scenario card, an FDO's components, download a component) AND the `episerve` CLI is not installed or the user does not want to install it. Same reads as episerve-data-access, done with curl against the REST endpoints. Read-only. Not triggered by default.
 ---
 
 # EPISERVE data access -- REST fallback
@@ -38,7 +38,10 @@ calls below needs a login. Interactive API docs: `$API/docs`, schema `$API/opena
 | `episerve list pathogen-cards [--status all]` | `curl -fsS "$API/pathogen-cards?status=all"` (default `published`) |
 | `episerve pathogen-card show Q…` | `curl -fsS $API/pathogen-cards/Q…` |
 | `episerve pathogen-card evidence Q… [filters]` | `curl -fsS "$API/pathogen-cards/Q…/evidence?parameter=…&category=…&subtype=…&age=…&sex=…&population=…&include_excluded=true"` |
-| `--commit <c>` on either | add `version=<c>` to the query |
+| `episerve list scenario-cards [--status all]` | `curl -fsS "$API/scenario-cards?status=all"` (default `published`) |
+| `episerve scenario-card show Q…` | `curl -fsS $API/scenario-cards/Q…` |
+| `episerve pathogen-card pin Q…` | see `episerve-scenario-card-editing-rest-fallback`, section "Pinning a pathogen card" |
+| `--commit <c>` on any show or evidence | add `version=<c>` to the query |
 | `episerve validate f.json --spec pathogen-card` | `curl -fsS -X POST $API/validate/pathogen-card -H 'Content-Type: application/json' -d @f.json` (the URL always names the spec: the one in the file's `conformsTo`, `fdo` for a metadata record, else `model-card`) |
 
 ```bash
@@ -84,6 +87,9 @@ Rules carried over from the CLI skill:
   (a `draft` card is unreviewed, say so; `subtype` ids come from `card.subtypes`; `reproduction_type`
   `basic` / `effective` / `mixed`; excluded and superseded records are hidden unless `include_excluded=true`;
   `category=transmission|infection_course|clinical_course|severity` selects the parameters of a category).
+- Scenario cards: read the section "Scenario cards" of `episerve-data-access` (a `draft` is not released;
+  `pathogen_card_checked`, `valid` and `issues` give the check against the pinned pathogen card; `manual` values
+  set by hand carry their `source`).
 
 ## Reading only part of a large file
 

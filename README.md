@@ -7,10 +7,11 @@ Codex, pi and other agents that read `SKILL.md`.
 
 | Skill | Use it to | Risk |
 |---|---|---|
-| [`episerve-data-access`](skills/episerve-data-access/SKILL.md) | check health, list datasets / models / runs, read a CKAN record, list and download components (latest version), read pathogen cards — `episerve` CLI | read-only |
+| [`episerve-data-access`](skills/episerve-data-access/SKILL.md) | check health, list datasets / models / runs, read a CKAN record, list and download components (latest version), read pathogen and scenario cards, pin a pathogen card — `episerve` CLI | read-only |
 | [`episerve-model-runs`](skills/episerve-model-runs/SKILL.md) | start a forecast model run, follow its status, fetch the predictions — `episerve trigger-model-run`, `list runs`, `run show` | uses cluster resources, not undoable |
 | [`episerve-benchmarks`](skills/episerve-benchmarks/SKILL.md) | list benchmarks, read leaderboards, get the run spec, add a run to a leaderboard, design and finalize benchmarks — `episerve benchmark …` | writes; `finalize` is irreversible |
 | [`episerve-pathogen-card-editing`](skills/episerve-pathogen-card-editing/SKILL.md) | create pathogen cards, add records from a publication, correct, exclude and review records, publish or withdraw a card — `episerve pathogen-card …` | writes; each change is one commit |
+| [`episerve-scenario-card-editing`](skills/episerve-scenario-card-editing/SKILL.md) | write scenario cards with values pinned to a pathogen card, upload an edited card, publish or withdraw one — `episerve scenario-card …` | writes; each change is one commit |
 | [`doip-fdo-access`](skills/doip-fdo-access/SKILL.md) | native DOIP 2.0 operations on an FDO: version history, version-pinned retrieve, update, invoke, purge — `episerve-doip-cli` | writes to live FDOs |
 
 The skills are split by task and risk: finding and fetching is read-only, everything that starts
@@ -24,10 +25,11 @@ does not want to install it.
 
 | Fallback | Backends | Not covered |
 |---|---|---|
-| `episerve-data-access-rest-fallback` | API server (incl. `/pathogen-cards*`, `/validate`), CKAN `package_show`, DOIP HTTP gateway | nothing |
+| `episerve-data-access-rest-fallback` | API server (incl. `/pathogen-cards*`, `/scenario-cards*`, `/validate`), CKAN `package_show`, DOIP HTTP gateway | nothing |
 | `episerve-model-runs-rest-fallback` | API server (`/auth/token`, `/model-runs`), DOIP gateway for results | nothing |
 | `episerve-benchmarks-rest-fallback` | API server (`/benchmarks*`) | nothing |
 | `episerve-pathogen-card-editing-rest-fallback` | API server (`/pathogen-cards*` writes, `/document`, `/history`) | nothing |
+| `episerve-scenario-card-editing-rest-fallback` | API server (`/scenario-cards*` writes, `/document`, `/history`), DOIP gateway (pin) | nothing |
 | `doip-fdo-access-rest-fallback` | DOIP HTTP gateway: `retrieve`, `versions`, `?version=`, `purge` | `update`, `invoke`, `hello`, `list_ops` (native DOIP only) |
 
 They need `curl` and `jq`, and the same URLs (the public ones are built in as defaults). API docs:
@@ -46,7 +48,7 @@ Download the binary for your system from the **latest** release (always use the 
 
 | Tool | Needed by | Release | Linux | macOS | Windows |
 |---|---|---|---|---|---|
-| `episerve` | `episerve-data-access`, `episerve-model-runs`, `episerve-benchmarks`, `episerve-pathogen-card-editing` | [`episerve_client`](https://github.com/The-EPISERVE-Consortium/episerve_client/releases/latest) | `episerve-client-linux` | `episerve-client-macos` | `episerve-client-windows.exe` |
+| `episerve` | `episerve-data-access`, `episerve-model-runs`, `episerve-benchmarks`, `episerve-pathogen-card-editing`, `episerve-scenario-card-editing` | [`episerve_client`](https://github.com/The-EPISERVE-Consortium/episerve_client/releases/latest) | `episerve-client-linux` | `episerve-client-macos` | `episerve-client-windows.exe` |
 | `episerve-doip-cli` | `doip-fdo-access` | [`episerve_doip_server`](https://github.com/The-EPISERVE-Consortium/episerve_doip_server/releases/latest) | `episerve-doip-cli-linux` | `episerve-doip-cli-macos` | `episerve-doip-cli-windows.exe` |
 
 Linux / macOS:
@@ -68,7 +70,7 @@ Only the variables of the skills you use are needed.
 | `EPISERVE_API_URL` | data-access, model-runs, benchmarks | API server base URL |
 | `EPISERVE_CKAN_URL` | data-access | CKAN base URL (`item show`) |
 | `EPISERVE_DOIP_URL` | data-access, model-runs | DOIP HTTP gateway base URL (list / download components) |
-| `EPISERVE_API_KEY` | model-runs, benchmarks (writes) | Personal bearer token, **valid for one day** (`episerve login`); the user needs the right `runs` (model runs) or `benchmarks` (benchmarks); not needed for reads |
+| `EPISERVE_API_KEY` | model-runs, benchmarks, pathogen and scenario card editing (writes) | Personal bearer token, **valid for one day** (`episerve login`); the user needs the right `runs` (model runs), `benchmarks`, `pathogen-cards` or `scenario-cards`; not needed for reads |
 | `EPISERVE_USERNAME`, `EPISERVE_PASSWORD` | `episerve login` | the account's email and password, so `login` needs no flags |
 | `DOIP_HOST`, `DOIP_PORT` (`3567`) | doip-fdo-access | native DOIP server |
 | `DOIP_UPDATE_TOKEN` | doip-fdo-access (`update` only) | write token |
@@ -98,7 +100,7 @@ These commands are the same in every shell; run them yourself or ask the agent t
 ```
 episerve --cli-version        # installed and on PATH; prints the version
 episerve health               # API URL set and reachable
-episerve benchmark -h         # fails if the client is outdated: install the latest release
+episerve scenario-card create -h   # fails if the client is outdated: install the latest release
 episerve-doip-cli --help      # DOIP CLI installed
 ```
 
