@@ -53,9 +53,11 @@ curl -fsS -X POST $DOIP/doip/purge/Q1748526042817
 
 - Take `<commit-id>` from the `versions` output; never invent one. An unknown
   commit answers `404`.
-- Component ids: the FDO `@id` without the leading `components/`, as listed by
-  `jq -r '.kernel["fdo:hasComponent"][]["@id"]'` on the metadata; the path may
-  contain `/`.
+- Component ids: the FDO `@id` without the leading `components/` or `#`, as listed by
+  `jq -r '.kernel["fdo:hasComponent"][]["@id"] | sub("^components/"; "") | sub("^#"; "")'` on the
+  metadata; the path may contain `/` (a model run: `output/predictions.tsv`; a benchmark:
+  `input.parquet`, whose `@id` is `#input.parquet`; a model: `model-card.json`). A `#` in a URL starts
+  its fragment, so the un-stripped form never reaches the server.
 - Restricted datasets answer 401/403 without a signed link; report it.
 - Large files: curl streams to disk; `Range` requests are supported.
 - Partial reads: DuckDB can query a component in place over range requests and also accepts the pinned URL

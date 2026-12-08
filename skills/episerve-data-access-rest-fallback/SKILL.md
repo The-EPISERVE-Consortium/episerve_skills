@@ -39,7 +39,7 @@ calls below needs a login. Interactive API docs: `$API/docs`, schema `$API/opena
 | `episerve pathogen-card show Q…` | `curl -fsS $API/pathogen-cards/Q…` |
 | `episerve pathogen-card evidence Q… [filters]` | `curl -fsS "$API/pathogen-cards/Q…/evidence?parameter=…&category=…&subtype=…&age=…&sex=…&population=…&include_excluded=true"` |
 | `--commit <c>` on either | add `version=<c>` to the query |
-| `episerve validate f.json --spec pathogen-card` | `curl -fsS -X POST $API/validate/pathogen-card -H 'Content-Type: application/json' -d @f.json` |
+| `episerve validate f.json --spec pathogen-card` | `curl -fsS -X POST $API/validate/pathogen-card -H 'Content-Type: application/json' -d @f.json` (the URL always names the spec: the one in the file's `conformsTo`, `fdo` for a metadata record, else `model-card`) |
 
 ```bash
 curl -fsS $API/model-runs | jq '.[] | {qid, status, model_name}'
@@ -47,9 +47,10 @@ curl -fsS $API/model-runs | jq '.[] | {qid, status, model_name}'
 # CKAN wraps the record: check .success, read .result. The QID must be lower-case.
 curl -fsS "$CKAN/api/3/action/package_show?id=q1748526042817" | jq '.success, .result'
 
-# component ids = @id with the leading "components/" removed (what the CLI prints as `id`)
+# component ids = @id with the leading "components/" or "#" removed (what the CLI prints as `id`);
+# a benchmark's @id "#input.parquet" is the id "input.parquet" (a "#" in a URL would start its fragment)
 curl -fsS $DOIP/doip/retrieve/Q1748526042817 \
-  | jq -r '.kernel["fdo:hasComponent"][] | [(.["@id"] | sub("^components/"; "")), .mediaType] | @tsv'
+  | jq -r '.kernel["fdo:hasComponent"][] | [(.["@id"] | sub("^components/"; "") | sub("^#"; "")), .mediaType] | @tsv'
 
 curl -fsS -o ./predictions.tsv $DOIP/doip/retrieve/Q1748526042817/output/predictions.tsv
 ls -la ./predictions.tsv

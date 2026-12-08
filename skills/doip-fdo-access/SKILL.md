@@ -117,10 +117,12 @@ $DOIP --action retrieve --object-id Q1748526042817 \
 `hello` / `list_ops` / `purge` -> the raw response object.
 
 A component id is the FDO `fdo:hasComponent` `@id` with the leading
-`components/` stripped -- e.g. `output/predictions.tsv`,
-`input/config.json`. This is exactly what `episerve item list-components`
-returns as `id`; take it from there or from a metadata `retrieve` rather
-than hand-building it (the un-stripped `components/...` form 404s), and no
+`components/` or `#` stripped -- e.g. `output/predictions.tsv`,
+`input/config.json` (a model run), `input.parquet`, `benchmark-definition.json`
+(a benchmark, whose `@id`s are `#input.parquet` ...), `model-card.json` (a model). This is exactly what
+`episerve item list-components` returns as `id` (client 0.1.23 and later; older clients printed
+`#input.parquet`); take it from there or from a metadata `retrieve` rather
+than hand-building it (the un-stripped `components/...` or `#...` form is not found), and no
 extension is added automatically. A component `retrieve` here requires
 `--output` (binary content can't share stdout with the envelope); for a
 plain latest-version download prefer `episerve-data-access` (it

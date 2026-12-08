@@ -106,10 +106,12 @@ prior `list` / `item list-components` output or from the request.
 
 The component id for `item download` is exactly what `item
 list-components` returns as `id` -- the FDO `@id` with the leading
-`components/` stripped. A model run's ids look like `output/predictions.tsv` or `input/config.json`; a dataset's
-is usually just a file name (e.g. `COVID-19-Faelle_7-Tage-Inzidenz_Bundeslaender.parquet`).
+`components/` or `#` stripped. A model run's ids look like `output/predictions.tsv` or `input/config.json`; a dataset's
+is usually just a file name (e.g. `COVID-19-Faelle_7-Tage-Inzidenz_Bundeslaender.parquet`); a benchmark's are
+`input.parquet`, `reference.parquet` and `benchmark-definition.json`; a model's card is `model-card.json`.
 Passing the un-stripped `components/...` form gets a 404. Always copy the id
-from the listing rather than constructing it.
+from the listing rather than constructing it. (Clients before 0.1.23 printed a benchmark's ids as
+`#input.parquet` and could not download them; `episerve --cli-version` shows the version.)
 
 ## Reads
 
@@ -136,6 +138,7 @@ episerve pathogen-card evidence Q8256210769484 --category severity       # trans
 episerve pathogen-card evidence Q0591625990785 --include-excluded        # also records not in use (excluded, superseded)
 episerve pathogen-card show Q0591625990785 --commit <commit>              # a pinned version
 episerve validate pathogen-card.json --spec pathogen-card                # check a local card file
+episerve validate Q6815749968914.fdo.json                                # a metadata record: spec from conformsTo
 ```
 
 - `list pathogen-cards` shows only **published** cards by default. A card that is still in work has status
@@ -171,7 +174,9 @@ episerve validate pathogen-card.json --spec pathogen-card                # check
   `episerve pathogen-card evidence Q8256210769484 --parameter hospitalisation_risk --age 85`.
 - The answer's `version` is the commit it was read at; pass it to `--commit` to read exactly that state again.
 - `validate` sends the file to the API server and prints `valid` and `issues`; it exits non-zero if the file is
-  invalid. It does not change anything on the platform.
+  invalid. It does not change anything on the platform. Without `--spec` it uses the spec the file names in
+  `conformsTo`, else `fdo` for a metadata record (`@type: DigitalObject`), else `model-card` (client 0.1.23 and
+  later; older clients always used `model-card`, so name the spec with `--spec` there).
 
 ## Reading only part of a large file
 
