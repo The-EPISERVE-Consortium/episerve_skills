@@ -30,6 +30,9 @@ Schema and try-it-out: `$API/docs`, `$API/openapi.json`.
 (closest to 0.8 is best). Don't state ranks or scores from memory or from a
 different `rank_by` than you ran. Download the generated files with the DOIP
 URLs in `generated_files` of the `show` output (`input.url`, `reference.url`).
+A final benchmark also has `generated_files.definition.url`: its frozen definition
+(`benchmark-definition.json`), which follows the `benchmark-definition` spec. To check a
+downloaded copy, run `episerve-validate benchmark-definition.json` (from `pip install episerve-specs`).
 
 ## Running a model on a benchmark
 

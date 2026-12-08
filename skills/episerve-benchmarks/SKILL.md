@@ -113,6 +113,9 @@ every benchmark gets ONE generated input file (and a reference file) when it is 
 `benchmark run-spec` returns it (`input_columns`, `covariate_columns`, empty SQL). Use it as it is: a run only
 counts when it read exactly that file. Download the files with
 the DOIP URLs in `generated_files` of `episerve benchmark show <id>` (`input.url`, `reference.url`; both objects are open and also in CKAN).
+A final benchmark also has `generated_files.definition.url`: its frozen definition
+(`benchmark-definition.json`), which follows the `benchmark-definition` spec. To check a
+downloaded copy, run `episerve-validate benchmark-definition.json` (from `pip install episerve-specs`).
 Take `dataset_qid` from `episerve list datasets`, never invent one.
 
 Rules for the writes:
