@@ -1,6 +1,6 @@
 ---
 name: episerve-data-access
-description: Use only when the request explicitly asks to look something up on the live EPISERVE platform -- check platform health, list datasets / models / model runs, read an item's catalog record by QID, read a pathogen card (epidemiological parameters with sources) or a scenario card (the start of a simulation), pin a pathogen card, or validate a card file, list an FDO's components, or download a component (latest version). Read-only; changing a pathogen card is episerve-pathogen-card-editing, a scenario card episerve-scenario-card-editing. Not triggered by default and not implied by EPISERVE_* env vars being present. Starting a model run is episerve-model-runs; benchmarks are episerve-benchmarks.
+description: Use only when the request explicitly asks to look something up on the live EPISERVE platform -- check platform health, list datasets / models / model runs, read an item's catalog record by QID, read a pathogen card (epidemiological parameters with sources), a scenario card (the start of a simulation) or a publication (bibliographic metadata with keywords), pin a pathogen card, or validate a card file, list an FDO's components, or download a component (latest version). Read-only; changing a pathogen card is episerve-pathogen-card-editing, a scenario card episerve-scenario-card-editing, a publication episerve-publication-editing. Not triggered by default and not implied by EPISERVE_* env vars being present. Starting a model run is episerve-model-runs; benchmarks are episerve-benchmarks.
 ---
 
 # EPISERVE data access
@@ -29,6 +29,8 @@ This skill is **read-only**. Use it to find and fetch; the other skills act:
 | **Create or change** a pathogen card: add, correct, exclude or review records, publish | **`episerve-pathogen-card-editing`** |
 | Read a **scenario card** (pathogen values, population, initial state at t₀); print the pin of a pathogen card | **this skill** |
 | **Create or change** a scenario card: write a scenario, upload an edited card, publish | **`episerve-scenario-card-editing`** |
+| List or search **publications** (by keyword, year, text); list the keyword vocabulary; read one publication | **this skill** |
+| **Add or change** a publication: from a DOI or a file, set its keywords | **`episerve-publication-editing`** |
 | List an FDO's components / download a component **at its latest version** | **this skill** -- HTTP, streamed, handles large files |
 | **Start a model run** and follow it to its result | **`episerve-model-runs`** |
 | List benchmarks, read a leaderboard, add a run to a leaderboard, design a benchmark | **`episerve-benchmarks`** |
@@ -207,6 +209,27 @@ episerve validate scenario-card.json             # a local card file
 - `card.population.initial` gives the fraction of the population in each state at t₀ (everyone else is
   susceptible), one number or one per age group of `population.age_groups` (lower bounds).
 - `card.scenario.assumptions` lists what the scenario assumes; quote them with any result built on it.
+
+## Publications
+
+A publication is the bibliographic metadata of a paper (title, authors, year, venue, DOI, abstract) with
+keywords from a **controlled vocabulary**. Only metadata is stored; there is no PDF and no status.
+
+```bash
+episerve publication keywords                          # the allowed keywords: id, labels (en, de), synonyms, broader
+episerve publication list                              # all publications
+episerve publication list --keyword forecasting        # one topic; repeat --keyword: all must match
+episerve publication list --keyword influenza --year 2024 --text müller
+episerve publication show Q8468264104633               # the record + validation; --commit <commit> for an old version
+```
+
+- Search by **keyword id** from `publication keywords`, not by free words: the vocabulary is what makes the
+  query reliable. A broader keyword also finds the publications tagged with a term below it (`forecasting`
+  finds `nowcasting`). `--text` searches the title and the authors only.
+- `show` prints the catalog fields, the `record` (`publication` with `doi`, `url`, `abstract`; `keywords` as ids)
+  and the validation `issues`; it exits with 1 when the record is not valid. Give the DOI as the reference.
+- Do not claim a paper is *not* in the catalog from an empty keyword search: it may be tagged with other terms
+  or not at all. Search with `--text` as well.
 
 ## Reading only part of a large file
 

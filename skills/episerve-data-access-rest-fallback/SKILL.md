@@ -40,6 +40,9 @@ calls below needs a login. Interactive API docs: `$API/docs`, schema `$API/opena
 | `episerve pathogen-card evidence Q… [filters]` | `curl -fsS "$API/pathogen-cards/Q…/evidence?parameter=…&category=…&subtype=…&age=…&sex=…&population=…&include_excluded=true"` |
 | `episerve list scenario-cards [--status all]` | `curl -fsS "$API/scenario-cards?status=all"` (default `published`) |
 | `episerve scenario-card show Q…` | `curl -fsS $API/scenario-cards/Q…` |
+| `episerve publication keywords` | `curl -fsS $API/publications/keywords` |
+| `episerve publication list [--keyword K]… [--year Y] [--text T]` | `curl -fsS "$API/publications?keyword=K&year=Y&q=T"` (repeat `keyword`; all must match) |
+| `episerve publication show Q…` | `curl -fsS $API/publications/Q…` (`--commit c`: add `?version=c`) |
 | `episerve pathogen-card pin Q…` | see `episerve-scenario-card-editing-rest-fallback`, section "Pinning a pathogen card" |
 | `--commit <c>` on any show or evidence | add `version=<c>` to the query |
 | `episerve validate f.json --spec pathogen-card` | `curl -fsS -X POST $API/validate/pathogen-card -H 'Content-Type: application/json' -d @f.json` (the URL always names the spec: the one in the file's `conformsTo`, `fdo` for a metadata record, else `model-card`) |
@@ -90,6 +93,8 @@ Rules carried over from the CLI skill:
 - Scenario cards: read the section "Scenario cards" of `episerve-data-access` (a `draft` is not released;
   `pathogen_card_checked`, `valid` and `issues` give the check against the pinned pathogen card; `manual` values
   set by hand carry their `source`).
+- Publications: read the section "Publications" of `episerve-data-access` (search by keyword id from
+  `/publications/keywords`, not by free words; a broader keyword also finds the terms below it).
 
 ## Reading only part of a large file
 
