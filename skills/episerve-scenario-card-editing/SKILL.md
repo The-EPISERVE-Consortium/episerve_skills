@@ -72,6 +72,10 @@ record), then run it again without `--dry-run`. A dry run writes nothing.
    (`exposed`, `infectious`, `recovered`, `hospitalised`, `dead`), one number or one per age group.
    Optional `protection` (`infection`, `severe_disease`; needs specs 0.20.0): the average reduction in risk
    of the people still susceptible, from vaccination and past infection, one number or one per age group.
+   Optional `vaccination` (needs specs 0.21.0): `status`, a list of levels (`name`, `coverage`, `effectiveness`
+   with `infection` and/or `severe_disease`; optional `vaccine`), plus `as_of` and `source`. Each person counts at
+   their highest level; coverage sums to at most 1 per age group. Give it when you know the coverage: `protection`
+   follows as Σ coverage × effectiveness, and a `protection` that differs by more than 0.01 is a warning.
    If the source gives incidence, not prevalence, or counts by single year of age, convert them as in the
    appendix "Fill in the population and the initial state" of the playbook "How to create a scenario card"
    (infectious fraction = new infections per day × infectious period ÷ population), and write the
