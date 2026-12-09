@@ -58,7 +58,7 @@ run it again without `--dry-run`. A dry run writes nothing.
    German, synonyms and broader terms. Choose those that fit the paper's topic, at most six, and tell the user
    why for each. Do not stretch a term to fit; when none fits, say so and tag with the closest, or none.
 2. **From a DOI** (the usual case): `episerve publication import-doi <doi> --keyword a --keyword b --dry-run`.
-   The title, authors, year, venue, type and abstract come from Crossref; a `https://doi.org/` link is accepted.
+   The title, authors, year, venue and type come from Crossref; the abstract too, or from PubMed when Crossref has none (if neither does, add it afterwards with `publication set`). A `https://doi.org/` link is accepted.
    Check them against what the user gave you. If Crossref lacks the title, authors or year the command is refused
    (`HTTP 422`): use a file. `HTTP 502` means Crossref or the storage could not be reached: report it, try later.
 3. **From a file**, for a paper without a DOI or to correct Crossref's data: write `paper.json` with the
