@@ -79,6 +79,7 @@ episerve publication add paper.json --keyword influenza --dry-run
 episerve publication set-keywords $P influenza forecasting --dry-run   # replaces; none removes all
 episerve publication export $P -o paper.json                    # reading: prints "version"
 episerve publication put $P paper.json --base <version> --dry-run
+episerve publication delete $P --dry-run                        # remove it; refused while entries cite it
 episerve publication history $P                                 # reading (needs a login)
 ```
 
@@ -88,6 +89,14 @@ A publication holds no links. A pathogen card cites it through the `source.doi` 
 `episerve pathogen-card add-record ... --from-publication <DOI>`, see `episerve-pathogen-card-editing`); other
 resources cite it through `profile.citation` (a list of DOIs) in their FDO. The catalog page of the publication
 lists them as "Cited by" a few minutes after the change (the citations sync). Don't try to add links to the publication.
+
+## Removing a publication
+
+Only when the user asks for it. Run `episerve publication delete $P --dry-run` first and show the answer, then
+run it without `--dry-run`. It is refused with `HTTP 409` while catalog entries cite the publication (the message
+names them): report that, don't use `--force` on your own, because a pathogen card that still cites the paper
+would list it as "not in the catalog yet". The old versions stay in the lakeFS history, and the catalog entry
+disappears with the sync that the delete starts.
 
 ## Changing a publication
 

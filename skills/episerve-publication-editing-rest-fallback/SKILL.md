@@ -1,6 +1,6 @@
 ---
 name: episerve-publication-editing-rest-fallback
-description: Use only when the request explicitly asks to add or change an EPISERVE publication (add a paper from its DOI or a file, set its keywords, upload an edited record, show its history) AND the `episerve` CLI is not installed or the user does not want to install it. Same as episerve-publication-editing, done with curl against the REST API. Writes to the live platform. Not triggered by default.
+description: Use only when the request explicitly asks to add or change an EPISERVE publication (add a paper from its DOI or a file, set its keywords, upload an edited record, delete it, show its history) AND the `episerve` CLI is not installed or the user does not want to install it. Same as episerve-publication-editing, done with curl against the REST API. Writes to the live platform. Not triggered by default.
 ---
 
 # EPISERVE publications, changing them: REST fallback
@@ -44,6 +44,7 @@ with that id or DOI exists, or the repository has uncommitted changes), 422 (ref
 | `set-keywords $P a b` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PUT "$API/publications/$P/keywords?dry_run=true" -d '{"keywords":["a","b"]}'` (replaces; `[]` removes all; optional `&base=<version>`) |
 | `export $P -o paper.json` | `curl -fsS $API/publications/$P/document > doc.json; jq .record doc.json > paper.json; jq -r .version doc.json` (reading) |
 | `put $P paper.json --base V` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PUT "$API/publications/$P/document?base=V&dry_run=true" -d @paper.json` |
+| `delete $P [--force]` | `curl -fsS "${AUTH[@]}" -X DELETE "$API/publications/$P?dry_run=true"` (add `&force=true` only when the user says so; `409` names the entries that cite it) |
 | `history $P` | `curl -fsS "${AUTH[@]}" $API/publications/$P/history` |
 
 `-f` hides the error body. To see why a call was refused, use `-sS -w '\n%{http_code}\n'` instead of `-fsS`
