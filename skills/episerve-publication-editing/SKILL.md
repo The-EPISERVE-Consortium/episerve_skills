@@ -74,7 +74,7 @@ run it again without `--dry-run`. A dry run writes nothing.
 P=Q8468264104633
 
 episerve publication keywords                                   # reading: the vocabulary
-episerve publication import-doi 10.1016/S0140-6736(20)30183-5 --keyword sars-cov-2 --dry-run
+episerve publication import-doi "10.1016/S0140-6736(20)30183-5" --keyword sars-cov-2 --dry-run
 episerve publication add paper.json --keyword influenza --dry-run
 episerve publication set-keywords $P influenza forecasting --dry-run   # replaces; none removes all
 episerve publication export $P -o paper.json                    # reading: prints "version"
