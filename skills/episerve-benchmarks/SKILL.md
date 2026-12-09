@@ -65,7 +65,7 @@ request but lacks the model.
 3. `episerve trigger-model-run spec.json` (a real cluster job -- only when the
    request asks; see `episerve-model-runs`). Wait for the run to finish
    and note its run QID.
-4. `episerve benchmark add-entry <id> <run-QID>` (needs a token).
+4. `episerve benchmark add-entry <id> <run-QID>` (needs the token of an **admin**; others get `403` -- report it).
 
 A run can be added only if it succeeded, read exactly the benchmark's generated
 input file in the stored version and nothing else, and forecasts every observed
@@ -127,7 +127,8 @@ Rules for the writes:
   Only the **creator** of a draft can finalize it (the account that created or copied it);
   anyone else gets `403` -- report that instead of trying another way.
 - `retire` hides the benchmark from the lists and blocks new entries; its
-  leaderboard stays readable. Only when asked.
+  leaderboard stays readable. Only when asked. Only the benchmark's creator or an admin can retire it or
+  change its draft (`403` otherwise); `add-entry` and `remove-entry` are admin-only.
 - There is no delete: removal and retirement are soft.
 
 ## Verifying

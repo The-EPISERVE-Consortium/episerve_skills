@@ -84,7 +84,8 @@ Rules (same as the CLI skill):
 - **`finalize` is irreversible**: it pins the lakeFS head and makes the benchmark
   immutable. Only when the request says so. Only the draft's creator can do it
   (`403` otherwise; report it).
-- `retire` hides the benchmark and blocks new entries; only when asked.
+- `retire` hides the benchmark and blocks new entries; only when asked. Only the creator or an admin
+  can retire it or `PATCH` its draft; `POST …/entries` and `DELETE …/entries/<id>` need an admin (`403` otherwise; report it).
 - No delete: removal and retirement are soft.
 - Adding an entry: the run must have succeeded, read exactly the generated input
   file in the stored version, and forecast every observed date in the reference
