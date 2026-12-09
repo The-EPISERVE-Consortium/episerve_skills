@@ -17,7 +17,7 @@ those marked as reading and any command run with `--dry-run`.
 ## Before you start
 
 - `command -v episerve && episerve --cli-version`. If `episerve publication import-doi -h` fails, the client is
-  too old (0.1.26 or later is needed): say so and give the install line from `episerve-data-access`. Without the
+  too old: say so and give the install line from `episerve-data-access`. Without the
   binary, use **`episerve-publication-editing-rest-fallback`**.
 - Writes need a login whose user has the right `publications`: `episerve login` (the token is saved in `./.env`,
   valid for the day). `HTTP 401` = no or expired token; `HTTP 403` = the user lacks the right. Report these
@@ -102,8 +102,7 @@ disappears with the sync that the delete starts.
 
 For keywords use `set-keywords`: it **replaces** the list, so give every keyword the publication should have,
 not only the new one (`episerve publication show $P` prints the current ones first). For the abstract use
-`episerve publication set $P --abstract-file abstract.txt` (or `--abstract "text"`, `--remove-abstract`; client 0.1.29
-or later; add `--dry-run` first). To change anything else, export, edit the file, and `put` it with the version `export` printed. `publication.id` cannot change.
+`episerve publication set $P --abstract-file abstract.txt` (or `--abstract "text"`, `--remove-abstract`; add `--dry-run` first). To change anything else, export, edit the file, and `put` it with the version `export` printed. `publication.id` cannot change.
 `HTTP 409` means the publication changed since `<version>`: export again and redo the edit; don't force it.
 
 ## Verifying

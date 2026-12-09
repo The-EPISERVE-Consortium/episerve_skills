@@ -67,7 +67,7 @@ Q=Q8256210769484
 
 # records
 episerve pathogen-card add-record $Q record.json --dry-run      # one object or a list
-episerve pathogen-card add-record $Q record.json --from-publication 10.1503/cmaj.091807   # source from the catalog (client 0.1.27+)
+episerve pathogen-card add-record $Q record.json --from-publication 10.1503/cmaj.091807   # source from the catalog
 episerve pathogen-card update-record $Q ev-0042 '{"notes": "Table 2, row 3."}'   # merge patch; null removes a field
 episerve pathogen-card exclude $Q ev-0042 --reason "pooled over A and B"         # never delete
 episerve pathogen-card supersede $Q ev-0012 --by ev-0140         # ev-0140 reports the same data; ev-0012 no longer used

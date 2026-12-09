@@ -17,7 +17,7 @@ except those marked as reading and any command run with `--dry-run`.
 ## Before you start
 
 - `command -v episerve && episerve --cli-version`. If `episerve scenario-card create -h` fails, the client is
-  too old (0.1.25 or later is needed): say so and give the install line from `episerve-data-access`. Without
+  too old: say so and give the install line from `episerve-data-access`. Without
   the binary, use **`episerve-scenario-card-editing-rest-fallback`**.
 - Writes need a login whose user has the right `scenario-cards`: `episerve login` (the token is saved in
   `./.env`, valid for the day). `HTTP 401` = no or expired token; `HTTP 403` = the user lacks the right. Report
@@ -70,9 +70,9 @@ record), then run it again without `--dry-run`. A dry run writes nothing.
 4. **Population and initial state.** `population.count`; optional `age_groups` (lower bounds) with
    `age_shares`; `initial`: the fraction of the population in each state other than susceptible at t₀
    (`exposed`, `infectious`, `recovered`, `hospitalised`, `dead`), one number or one per age group.
-   Optional `protection` (`infection`, `severe_disease`; needs specs 0.20.0): the average reduction in risk
+   Optional `protection` (`infection`, `severe_disease`): the average reduction in risk
    of the people still susceptible, from vaccination and past infection, one number or one per age group.
-   Optional `vaccination` (needs specs 0.21.0): `status`, a list of levels (`name`, `coverage`, `effectiveness`
+   Optional `vaccination`: `status`, a list of levels (`name`, `coverage`, `effectiveness`
    with `infection` and/or `severe_disease`; optional `vaccine`), plus `as_of` and `source`. Each person counts at
    their highest level; coverage sums to at most 1 per age group. Give it when you know the coverage: `protection`
    follows as Σ coverage × effectiveness, and a `protection` that differs by more than 0.01 is a warning.
@@ -84,7 +84,7 @@ record), then run it again without `--dry-run`. A dry run writes nothing.
    (`ags`, `nuts` or `iso3166` code). List every assumption as a sentence in `scenario.assumptions`
    ("No interventions after the start.").
 6. `episerve validate card.json` (reading), then `create ... --dry-run`, fix every error, then create for real.
-7. **A PDF, only if the user has one** (needs specs 0.22.0): a human readable text about the scenario, written
+7. **A PDF, only if the user has one**: a human readable text about the scenario, written
    elsewhere. After creating the card, `episerve scenario-card pdf $S report.pdf --title "…" --dry-run`, then for
    real. The card then names it in `scenario.document`. It is informal: not pinned, not compared with the card, so
    it can drift away from it, and the author is responsible for keeping them in step; say so to the user. Do not

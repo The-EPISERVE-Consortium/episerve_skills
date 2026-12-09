@@ -114,8 +114,7 @@ list-components` returns as `id` -- the FDO `@id` with the leading
 is usually just a file name (e.g. `COVID-19-Faelle_7-Tage-Inzidenz_Bundeslaender.parquet`); a benchmark's are
 `input.parquet`, `reference.parquet` and `benchmark-definition.json`; a model's card is `model-card.json`.
 Passing the un-stripped `components/...` form gets a 404. Always copy the id
-from the listing rather than constructing it. (Clients before 0.1.23 printed a benchmark's ids as
-`#input.parquet` and could not download them; `episerve --cli-version` shows the version.)
+from the listing rather than constructing it.
 
 ## Reads
 
@@ -180,8 +179,7 @@ episerve validate Q6815749968914.fdo.json                                # a met
 - The answer's `version` is the commit it was read at; pass it to `--commit` to read exactly that state again.
 - `validate` sends the file to the API server and prints `valid` and `issues`; it exits non-zero if the file is
   invalid. It does not change anything on the platform. Without `--spec` it uses the spec the file names in
-  `conformsTo`, else `fdo` for a metadata record (`@type: DigitalObject`), else `model-card` (client 0.1.23 and
-  later; older clients always used `model-card`, so name the spec with `--spec` there).
+  `conformsTo`, else `fdo` for a metadata record (`@type: DigitalObject`), else `model-card`.
 
 ## Scenario cards
 
