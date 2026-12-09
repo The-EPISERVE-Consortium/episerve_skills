@@ -104,7 +104,7 @@ with that name exists.
    add the records with `--from-publication <DOI or QID>`: the server sets `source` (doi, year, title) from the
    publication and replaces any source in the file, and it refuses a paper that is not in the catalog. Give
    `source` by hand (DOI or URL) only for a source that is not a paper. The card then cites the paper: its
-   "Publications" tab and the paper's "Cited by" fill in at the next hourly citations sync.
+   "Publications" tab and the paper's "Cited by" fill in a few minutes after the change (the citations sync starts by itself).
 4. `add-record ... --dry-run`, read `issues` (warnings point at missing context or a value that does not fit
    the distribution), then add for real.
 5. Tell the user which ids were added, that they are unchecked, and whether the card went back to draft.

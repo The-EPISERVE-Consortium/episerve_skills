@@ -87,7 +87,7 @@ episerve publication history $P                                 # reading (needs
 A publication holds no links. A pathogen card cites it through the `source.doi` of its records (add them with
 `episerve pathogen-card add-record ... --from-publication <DOI>`, see `episerve-pathogen-card-editing`); other
 resources cite it through `profile.citation` (a list of DOIs) in their FDO. The catalog page of the publication
-lists them as "Cited by" after the next hourly citations sync. Don't try to add links to the publication.
+lists them as "Cited by" a few minutes after the change (the citations sync). Don't try to add links to the publication.
 
 ## Changing a publication
 
