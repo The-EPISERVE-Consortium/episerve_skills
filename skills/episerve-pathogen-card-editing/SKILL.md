@@ -67,6 +67,7 @@ Q=Q8256210769484
 
 # records
 episerve pathogen-card add-record $Q record.json --dry-run      # one object or a list
+episerve pathogen-card add-record $Q record.json --from-publication 10.1503/cmaj.091807   # source from the catalog (client 0.1.27+)
 episerve pathogen-card update-record $Q ev-0042 '{"notes": "Table 2, row 3."}'   # merge patch; null removes a field
 episerve pathogen-card exclude $Q ev-0042 --reason "pooled over A and B"         # never delete
 episerve pathogen-card supersede $Q ev-0012 --by ev-0140         # ev-0140 reports the same data; ev-0012 no longer used
@@ -98,7 +99,12 @@ with that name exists.
 2. Declare any new subtype first (`add-subtype`).
 3. Write the records to a file: one record per estimate, one per row of a table by age group, sex or clinical
    group (same `data_group`, the group in `context`). Copy only what the paper states, name the table or page
-   in `notes`, and give `source` with the DOI. Leave unknown values out.
+   in `notes`. Leave unknown values out. For a paper, import it into the catalog first if it is not there
+   (`episerve publication import-doi <DOI> --dry-run`, then for real; see `episerve-publication-editing`) and
+   add the records with `--from-publication <DOI or QID>`: the server sets `source` (doi, year, title) from the
+   publication and replaces any source in the file, and it refuses a paper that is not in the catalog. Give
+   `source` by hand (DOI or URL) only for a source that is not a paper. The card then cites the paper: its
+   "Publications" tab and the paper's "Cited by" fill in at the next hourly citations sync.
 4. `add-record ... --dry-run`, read `issues` (warnings point at missing context or a value that does not fit
    the distribution), then add for real.
 5. Tell the user which ids were added, that they are unchecked, and whether the card went back to draft.

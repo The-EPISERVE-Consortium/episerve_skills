@@ -48,3 +48,7 @@ with that id or DOI exists, or the repository has uncommitted changes), 422 (ref
 
 `-f` hides the error body. To see why a call was refused, use `-sS -w '\n%{http_code}\n'` instead of `-fsS`
 and quote the body.
+
+A publication holds no links: pathogen cards cite it through the `source.doi` of their records (the add-records
+call takes `?from_publication=<DOI or QID>`, see `episerve-pathogen-card-editing-rest-fallback`), and the
+catalog lists them as "Cited by" after the next hourly citations sync.

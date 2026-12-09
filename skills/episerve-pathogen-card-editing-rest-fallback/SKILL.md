@@ -36,6 +36,7 @@ Every write takes `?dry_run=true`: the server validates, writes nothing, and the
 | CLI | curl |
 |---|---|
 | `add-record $Q record.json` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST "$API/pathogen-cards/$Q/records?dry_run=true" -d @record.json` |
+| `add-record $Q record.json --from-publication DOI` | the same call with `?from_publication=<DOI or QID>` (and `dry_run=true`): the server sets `source` of every record from that publication of the catalog; 404 when it is not there (add it first, see `episerve-publication-editing-rest-fallback`) |
 | `update-record $Q ev-0042 PATCH` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PATCH $API/pathogen-cards/$Q/records/ev-0042 -d '{"notes":"…"}'` |
 | `exclude $Q ev-0042 --reason R` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/pathogen-cards/$Q/records/ev-0042/exclude -d '{"reason":"…"}'` |
 | `supersede $Q ev-0012 --by ev-0140` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/pathogen-cards/$Q/records/ev-0012/supersede -d '{"by":"ev-0140"}'` |
