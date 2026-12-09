@@ -44,6 +44,7 @@ with that id or DOI exists, or the repository has uncommitted changes), 422 (ref
 | `set-keywords $P a b` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PUT "$API/publications/$P/keywords?dry_run=true" -d '{"keywords":["a","b"]}'` (replaces; `[]` removes all; optional `&base=<version>`) |
 | `export $P -o paper.json` | `curl -fsS $API/publications/$P/document > doc.json; jq .record doc.json > paper.json; jq -r .version doc.json` (reading) |
 | `put $P paper.json --base V` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PUT "$API/publications/$P/document?base=V&dry_run=true" -d @paper.json` |
+| `set $P --abstract-file abstract.txt` | `curl -fsS $API/publications/$P/document > doc.json; V=$(jq -r .version doc.json); jq --rawfile a abstract.txt '.record \| .publication.abstract = ($a \| rtrimstr("\n"))' doc.json \| curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PUT "$API/publications/$P/document?base=$V&dry_run=true" -d @-` (`--remove-abstract`: use `.record \| del(.publication.abstract)`; the `base` makes a change since the read a `409`) |
 | `delete $P [--force]` | `curl -fsS "${AUTH[@]}" -X DELETE "$API/publications/$P?dry_run=true"` (add `&force=true` only when the user says so; `409` names the entries that cite it) |
 | `history $P` | `curl -fsS "${AUTH[@]}" $API/publications/$P/history` |
 
