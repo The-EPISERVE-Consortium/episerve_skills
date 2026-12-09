@@ -70,6 +70,12 @@ record), then run it again without `--dry-run`. A dry run writes nothing.
 4. **Population and initial state.** `population.count`; optional `age_groups` (lower bounds) with
    `age_shares`; `initial`: the fraction of the population in each state other than susceptible at t₀
    (`exposed`, `infectious`, `recovered`, `hospitalised`, `dead`), one number or one per age group.
+   Optional `protection` (`infection`, `severe_disease`; needs specs 0.20.0): the average reduction in risk
+   of the people still susceptible, from vaccination and past infection, one number or one per age group.
+   If the source gives incidence, not prevalence, or counts by single year of age, convert them as in the
+   appendix "Fill in the population and the initial state" of the playbook "How to create a scenario card"
+   (infectious fraction = new infections per day × infectious period ÷ population), and write the
+   derivation into `scenario.assumptions`.
 5. **Scenario.** `id`, `name`, `description`, `start_date`; optional `data_cutoff`, `purpose`, `location`
    (`ags`, `nuts` or `iso3166` code). List every assumption as a sentence in `scenario.assumptions`
    ("No interventions after the start.").
