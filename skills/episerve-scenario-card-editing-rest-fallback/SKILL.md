@@ -53,6 +53,9 @@ validation errors).
 | `export $S -o card.json` | `curl -fsS $API/scenario-cards/$S/document > doc.json; jq .card doc.json > card.json; jq -r .version doc.json` (reading) |
 | `put $S card.json --base V` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PUT "$API/scenario-cards/$S/document?base=V&dry_run=true" -d @card.json` |
 | `update $S FIELDS` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PATCH $API/scenario-cards/$S -d '{"description":"…"}'` |
+| `pdf $S report.pdf --title T` | `curl -fsS "${AUTH[@]}" -H 'Content-Type: application/pdf' -X PUT "$API/scenario-cards/$S/pdf?title=T&dry_run=true" --data-binary @report.pdf` |
+| `pdf-get $S -o report.pdf` | `curl -fsS $API/scenario-cards/$S/pdf -o report.pdf` (reading) |
+| `pdf-remove $S` | `curl -fsS "${AUTH[@]}" -X DELETE $API/scenario-cards/$S/pdf` |
 | `publish $S` | `curl -fsS "${AUTH[@]}" -X POST $API/scenario-cards/$S/publish` |
 | `withdraw $S --reason R` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/scenario-cards/$S/withdraw -d '{"reason":"…"}'` |
 | `history $S` | `curl -fsS "${AUTH[@]}" $API/scenario-cards/$S/history` |

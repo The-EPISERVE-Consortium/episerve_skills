@@ -84,7 +84,12 @@ record), then run it again without `--dry-run`. A dry run writes nothing.
    (`ags`, `nuts` or `iso3166` code). List every assumption as a sentence in `scenario.assumptions`
    ("No interventions after the start.").
 6. `episerve validate card.json` (reading), then `create ... --dry-run`, fix every error, then create for real.
-7. Tell the user the QID, the version, which values are records and which are set by hand, and that the card
+7. **A PDF, only if the user has one** (needs specs 0.22.0): a human readable text about the scenario, written
+   elsewhere. After creating the card, `episerve scenario-card pdf $S report.pdf --title "…" --dry-run`, then for
+   real. The card then names it in `scenario.document`. It is informal: not pinned, not compared with the card, so
+   it can drift away from it, and the author is responsible for keeping them in step; say so to the user. Do not
+   write or generate the PDF yourself, and do not put it in the card instead of the assumptions.
+8. Tell the user the QID, the version, which values are records and which are set by hand, and that the card
    is a draft. **Do not publish** unless the request says so.
 
 Without a pathogen card, write `pathogen.name`, `ncbi_taxon` and `disease_icd11` instead of `pathogen.card`,
@@ -101,6 +106,9 @@ episerve scenario-card create card.json \
 episerve scenario-card export $S -o card.json                   # reading: prints "version"
 episerve scenario-card put $S card.json --base <version> --dry-run
 episerve scenario-card update $S '{"description": "..."}'       # display_name, description, license
+episerve scenario-card pdf $S report.pdf --title "Scenario report"   # attach or replace the PDF (at most 20 MiB)
+episerve scenario-card pdf-get $S -o report.pdf                  # reading
+episerve scenario-card pdf-remove $S
 episerve scenario-card publish $S
 episerve scenario-card withdraw $S --reason "wrong population"
 episerve scenario-card history $S                               # reading (needs a login)
