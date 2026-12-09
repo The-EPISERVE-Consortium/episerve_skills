@@ -101,8 +101,9 @@ disappears with the sync that the delete starts.
 ## Changing a publication
 
 For keywords use `set-keywords`: it **replaces** the list, so give every keyword the publication should have,
-not only the new one (`episerve publication show $P` prints the current ones first). To change anything else,
-export, edit the file, and `put` it with the version `export` printed. `publication.id` cannot change.
+not only the new one (`episerve publication show $P` prints the current ones first). For the abstract use
+`episerve publication set $P --abstract-file abstract.txt` (or `--abstract "text"`, `--remove-abstract`; client 0.1.29
+or later; add `--dry-run` first). To change anything else, export, edit the file, and `put` it with the version `export` printed. `publication.id` cannot change.
 `HTTP 409` means the publication changed since `<version>`: export again and redo the edit; don't force it.
 
 ## Verifying
