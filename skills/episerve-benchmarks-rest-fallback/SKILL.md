@@ -23,10 +23,10 @@ Schema and try-it-out: `$API/docs`, `$API/openapi.json`.
 |---|---|
 | `benchmark list` | `curl -fsS $API/benchmarks` |
 | `benchmark show 3` | `curl -fsS $API/benchmarks/3` (a draft needs a token) |
-| `benchmark leaderboard 3` | `curl -fsS "$API/benchmarks/3/leaderboard?rank_by=interval_score&all_runs=false"` |
+| `benchmark leaderboard 3` | `curl -fsS "$API/benchmarks/3/leaderboard?rank_by=mae&all_runs=false"` |
 | `benchmark run-spec 3` | `curl -fsS $API/benchmarks/3/run-spec` (final benchmarks only) |
 
-`rank_by`: `interval_score` (default, lower is better), `mae`, `rmse`, `coverage`
+`rank_by`: `mae` (default, lower is better), `rmse`, `interval_score`, `coverage`
 (closest to 0.8 is best). Don't state ranks or scores from memory or from a
 different `rank_by` than you ran. Download the generated files with the DOIP
 URLs in `generated_files` of the `show` output (`input.url`, `reference.url`).

@@ -35,11 +35,11 @@ If the binary is not found and the user does not want to install it, use **`epis
 episerve benchmark list                               # final benchmarks + entry counts
 episerve benchmark show 3                             # definition and state
 episerve benchmark leaderboard 3                      # best entry per model, ranked
-episerve benchmark leaderboard 3 --rank-by mae --all-runs
+episerve benchmark leaderboard 3 --rank-by interval_score --all-runs
 episerve benchmark run-spec 3                         # what a run needs (final benchmarks only)
 ```
 
-`--rank-by`: `interval_score` (default, lower is better), `mae`, `rmse`
+`--rank-by`: `mae` (default, lower is better), `interval_score`, `rmse`
 (lower is better), `coverage` (share inside the 80% interval, closest to 0.8
 is best). Output is JSON on stdout; the banner goes to stderr. A leaderboard
 only reads stored scores -- it makes no call to the data stores.
