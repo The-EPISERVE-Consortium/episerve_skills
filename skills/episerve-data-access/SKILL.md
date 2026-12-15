@@ -227,7 +227,7 @@ episerve publication show Q8468264104633               # the record + validation
 - `show` prints the catalog fields, the `record` (`publication` with `doi`, `url`, `abstract`; `keywords` as ids)
   and the validation `issues`; it exits with 1 when the record is not valid. Give the DOI as the reference.
 - A publication holds no links. The entries that cite it are in the catalog: its page lists them as "Cited by",
-  and a citing entry (a pathogen card, a dataset, a model) has a "Publications" tab. In the CKAN API these are
+  and a citing entry (a pathogen card, a dataset, a model) has a "Related Publications" tab. In the CKAN API these are
   the extras `cited_by` (on the publication) and `cites_publications` (on the citing entry), comma separated
   QIDs, filled by a sync that runs a few minutes after a change and every hour; a link written a moment ago may not be there yet.
 - Do not claim a paper is *not* in the catalog from an empty keyword search: it may be tagged with other terms
