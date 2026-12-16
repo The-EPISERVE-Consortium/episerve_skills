@@ -33,9 +33,12 @@ except those marked as reading and any command run with `--dry-run`.
 
 - The QID comes from `scenario-card-<scenario.id>`. `scenario.id` (lower case with hyphens) never changes; a
   different scenario is a new card.
-- A new card is a `draft` with `card_version` 0.1.0. `conformsTo` and `card` (status, version) in your file are
-  ignored. Only `publish` and `withdraw` change the status; there is no review, the author decides.
-- `card_version` goes up: the minor number on `put`, the patch number on `update`; `publish` and `withdraw` leave it.
+- A new card is a `draft`. `conformsTo` and `card` (status, version) in your file are ignored. A change of the card or
+  its PDF makes it a `draft`; the published versions stay as they are.
+- Only `publish` makes a version: `1.0` first, then `1.1`, or `2.0` with `--major`. There is no review, the author
+  decides. A scenario is published only if its pin names a published, not withdrawn version of the pathogen card. A
+  published version cannot be changed or deleted.
+- `withdraw <QID> <version> --reason ...` marks one published version as not to be used. **This cannot be undone.**
 - The server writes the metadata record: title, description, licence (default `cc-zero`), and the pinned
   pathogen card as the source in its provenance, so the lineage shows it.
 - Before every commit the card is validated against the spec and against the pinned pathogen card, read at
@@ -56,9 +59,10 @@ record), then run it again without `--dry-run`. A dry run writes nothing.
 
 ## Writing a scenario
 
-1. **Pin the pathogen card.** `episerve pathogen-card pin <QID>` (reading) prints `{"qid", "commit", "sha256"}`
+1. **Pin the pathogen card.** `episerve pathogen-card pin <QID>` (reading) prints `{"qid", "commit", "version", "sha256"}`
    for the newest version; put it under `pathogen.card` unchanged. Never type or edit the commit or the
-   checksum. stderr shows the card's status: a published scenario should pin a published card.
+   checksum. `pin` takes the latest published version (`--release 1.0` for another one). A card that was never
+   published is pinned without a `version`; the scenario can be drafted with it but not published.
 2. **Choose the records.** `episerve pathogen-card evidence <QID> --subtype <id> --parameter <p>` (reading). Take
    only records in use (not excluded or superseded) that fit the scenario's subtype, and name each by id:
    `{"type": "record", "record": "ev-0126"}`. When several fit, do not choose silently: name the candidates
@@ -110,7 +114,7 @@ episerve scenario-card pdf $S report.pdf --title "Scenario report"   # attach or
 episerve scenario-card pdf-get $S -o report.pdf                  # reading
 episerve scenario-card pdf-remove $S
 episerve scenario-card publish $S
-episerve scenario-card withdraw $S --reason "wrong population"
+episerve scenario-card withdraw $S 1.0 --reason "wrong population"
 episerve scenario-card history $S                               # reading (needs a login)
 ```
 

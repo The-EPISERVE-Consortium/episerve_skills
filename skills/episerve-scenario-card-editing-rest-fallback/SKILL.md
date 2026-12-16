@@ -30,6 +30,10 @@ JSON=(-H "Content-Type: application/json")
 
 ## Pinning a pathogen card (reading, no token)
 
+For a **published version** (needed to publish the scenario) take QID, `commit`, `version` and `sha256` from the
+pathogen card's versions: `curl -fsS $API/pathogen-cards/$P | jq '.releases'`, using an entry without `withdrawn`.
+The commands below pin an unpublished state, without a version.
+
 ```bash
 P=Q8256210769484
 C=$(curl -fsS "$DOIP/doip/versions/$P?limit=1" | jq -r '.versions[0].commit_id')
@@ -56,8 +60,8 @@ validation errors).
 | `pdf $S report.pdf --title T` | `curl -fsS "${AUTH[@]}" -H 'Content-Type: application/pdf' -X PUT "$API/scenario-cards/$S/pdf?title=T&dry_run=true" --data-binary @report.pdf` |
 | `pdf-get $S -o report.pdf` | `curl -fsS $API/scenario-cards/$S/pdf -o report.pdf` (reading) |
 | `pdf-remove $S` | `curl -fsS "${AUTH[@]}" -X DELETE $API/scenario-cards/$S/pdf` |
-| `publish $S` | `curl -fsS "${AUTH[@]}" -X POST $API/scenario-cards/$S/publish` |
-| `withdraw $S --reason R` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/scenario-cards/$S/withdraw -d '{"reason":"…"}'` |
+| `publish $S` (`--major`: add `?bump=major`) | `curl -fsS "${AUTH[@]}" -X POST $API/scenario-cards/$S/publish` |
+| `withdraw $S 1.0 --reason R` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/scenario-cards/$S/withdraw -d '{"version":"1.0","reason":"…"}'` |
 | `history $S` | `curl -fsS "${AUTH[@]}" $API/scenario-cards/$S/history` |
 
 `update` also takes `?base=<version>` and is then refused with 409 if the card changed since that version.

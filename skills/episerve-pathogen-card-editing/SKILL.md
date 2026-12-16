@@ -28,15 +28,14 @@ except those marked as reading and any command run with `--dry-run`.
 
 - New records get the next free id; ids are never reused or renumbered. Ids and `review` in your input are ignored.
 - A new record, and a record whose content changed, becomes `unchecked`.
-- A card with an unchecked record in use (neither excluded nor superseded) becomes `draft`. Adding a record to a published card
-  therefore sends it back to draft until the record is reviewed and the card is published again. Say so
-  when it happens (`status_changed: "published -> draft"` in the answer).
-- `card_version` goes up: the minor number when records were added, the patch number otherwise; a review alone
-  leaves it.
-- The card and its metadata record are validated. An invalid result is refused with `HTTP 422` and the
-  issues. **Nothing is written.**
-- One lakeFS commit per change, with the user's name. The catalog sync is started at once, so the page
-  shows the change within about a minute.
+- Any change of the card's content (records, review marks, notes, subtypes) makes the card a `draft`: the change is
+  not published yet. The published versions stay exactly as they are (`status_changed: "published -> draft"` in the
+  answer when it is the first change after a publication). Title, description and licence are not part of a version.
+- Only `publish` makes a version: `1.0` first, then `1.1`, or `2.0` with `--major`. It is refused while a record in
+  use (neither excluded nor superseded) is unchecked. A published version cannot be changed or deleted, so **ask the
+  user whether it is a minor or a major update if the request does not say**, unless it is the first one.
+- `withdraw <QID> <version> --reason ...` marks one published version as not to be used. It stays readable. **This
+  cannot be undone**; only do it when the request names the version or makes it unambiguous.
 
 Every write prints `qid`, `version` (the new commit), `card_version`, `status`, `status_changed`,
 `changed` (the ids touched), `valid`, `issues`, `other_warnings` and `sync`. `issues` holds every error and
@@ -76,7 +75,8 @@ episerve pathogen-card include $Q ev-0042                        # use again (un
 # review and release
 episerve pathogen-card review $Q ev-0136 ev-0137                 # --unchecked takes the mark back
 episerve pathogen-card publish $Q                                # refused while a record is unchecked
-episerve pathogen-card withdraw $Q --reason "error in ev-0042"
+episerve pathogen-card publish $Q --major                        # 2.0 instead of the next 1.x
+episerve pathogen-card withdraw $Q 1.0 --reason "error in ev-0042"
 
 # the card itself
 episerve pathogen-card update $Q '{"notes": "..."}'              # pathogen, diseases, notes, display_name, description, license

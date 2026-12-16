@@ -133,22 +133,30 @@ A pathogen card collects published estimates of epidemiological parameters of on
 serial interval, generation time, reproduction number, ...). Each estimate is a **record** with its source.
 
 ```bash
-episerve list pathogen-cards                     # published cards; --status draft | all
+episerve list pathogen-cards                     # cards with a published version; --status draft | all
 episerve pathogen-card show Q0591625990785       # whole document + validation result
 episerve pathogen-card evidence Q0591625990785 --parameter incubation_period
 episerve pathogen-card evidence Q0591625990785 --subtype h3n2
 episerve pathogen-card evidence Q0591625990785 --subtype none            # records without a subtype
 episerve pathogen-card evidence Q8256210769484 --category severity       # transmission | infection_course | clinical_course | severity
 episerve pathogen-card evidence Q0591625990785 --include-excluded        # also records not in use (excluded, superseded)
-episerve pathogen-card show Q0591625990785 --commit <commit>              # a pinned version
+episerve pathogen-card show Q0591625990785 --release 1.0                  # a published version
+episerve pathogen-card show Q0591625990785 --release working              # the card as it is now, unpublished
+episerve pathogen-card show Q0591625990785 --commit <commit>              # an exact commit
 episerve validate pathogen-card.json --spec pathogen-card                # check a local card file
 episerve validate Q6815749968914.fdo.json                                # a metadata record: spec from conformsTo
 ```
 
-- `list pathogen-cards` shows only **published** cards by default. A card that is still in work has status
-  `draft`; find it with `--status all`. Take the QID from that list, never construct it.
-- **Check `status` before you quote a value.** `draft` means the card has not been reviewed; say so in your
-  answer. Per record, `review` tells whether it was compared with the source (`checked`) or not.
+- Cards are published in **versions**: `1.0`, `1.1`, `2.0`. A published version never changes. `show`, `evidence` and
+  `model-parameters` read the latest published version that is not withdrawn, and before the first one the card as it
+  is now; `--release` reads another one. `releases` lists the versions with their commits, `unpublished_changes` says
+  the card was edited after the latest one.
+- `list pathogen-cards` shows only cards with a published version by default. Find the others with `--status all`.
+  Take the QID from that list, never construct it.
+- **Check `status` before you quote a value.** `draft` means it is not a published version and can still change;
+  `withdrawn` means this version must not be used (the reason is in `releases`). Say so in your answer. Per record,
+  `review` tells whether it was compared with the source (`checked`) or not.
+- **To cite a card** give the QID, the version (`card_version`) and that version's `commit` from `releases`.
 - `show` returns the document under `card` plus `valid` and `issues`. Warnings in `issues` do not make the
   card invalid. `card.subtypes` lists the subtype ids the card declares, e.g. `h1n1pdm09`, `h3n2`; use one of
   those ids for `--subtype`. An id like `a-unspecified` means pooled estimates that are not specific to a subtype.
@@ -188,14 +196,15 @@ population and the initial state. Each value is a record of a pathogen card, pin
 set by hand with its source. Runs cannot start from a scenario card yet.
 
 ```bash
-episerve list scenario-cards                     # published cards; --status draft | all
+episerve list scenario-cards                     # cards with a published version; --status draft | all
 episerve scenario-card show Q2455992909918       # the card + validation, incl. the pinned pathogen card
-episerve scenario-card show Q2455992909918 --commit <commit>
-episerve pathogen-card pin Q8256210769484        # {"qid", "commit", "sha256"} of the newest version
+episerve scenario-card show Q2455992909918 --release 1.0    # a published version; or --commit <commit>
+episerve pathogen-card pin Q8256210769484        # {"qid", "commit", "version", "sha256"} of the latest published version
 episerve validate scenario-card.json             # a local card file
 ```
 
-- **Check `status`.** `draft` means the author has not released it; say so. There is no review: a published
+- **Check `status`.** Scenario cards have versions like pathogen cards (see above). `draft` means it is not a published
+  version, `withdrawn` that it must not be used; say so. There is no review: a published
   scenario is the author's statement, not a checked one.
 - `show` reads the card and checks it against the spec and against the pathogen card it pins
   (`card.pathogen.card`), read at the pinned commit: `pathogen_card_checked` says whether that card could be

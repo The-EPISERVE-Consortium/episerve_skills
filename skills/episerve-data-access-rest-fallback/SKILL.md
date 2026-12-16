@@ -45,6 +45,7 @@ calls below needs a login. Interactive API docs: `$API/docs`, schema `$API/opena
 | `episerve publication show Q…` | `curl -fsS $API/publications/Q…` (`--commit c`: add `?version=c`) |
 | `episerve pathogen-card pin Q…` | see `episerve-scenario-card-editing-rest-fallback`, section "Pinning a pathogen card" |
 | `--commit <c>` on any show or evidence | add `version=<c>` to the query |
+| `--release <v>` on any show or evidence (`1.1` or `working`) | add `release=<v>` to the query |
 | `episerve validate f.json --spec pathogen-card` | `curl -fsS -X POST $API/validate/pathogen-card -H 'Content-Type: application/json' -d @f.json` (the URL always names the spec: the one in the file's `conformsTo`, `fdo` for a metadata record, else `model-card`) |
 
 ```bash
@@ -87,10 +88,10 @@ Rules carried over from the CLI skill:
 - Restricted datasets (`access = restricted`): the component download answers
   401/403 without a signed link. Report that; don't look for a way around it.
 - Pathogen cards: read the section "Pathogen cards" of `episerve-data-access` for how to interpret them
-  (a `draft` card is unreviewed, say so; `subtype` ids come from `card.subtypes`; `reproduction_type`
+  (a `draft` is not a published version and a `withdrawn` version must not be used, say so; `subtype` ids come from `card.subtypes`; `reproduction_type`
   `basic` / `effective` / `mixed`; excluded and superseded records are hidden unless `include_excluded=true`;
   `category=transmission|infection_course|clinical_course|severity` selects the parameters of a category).
-- Scenario cards: read the section "Scenario cards" of `episerve-data-access` (a `draft` is not released;
+- Scenario cards: read the section "Scenario cards" of `episerve-data-access` (a `draft` is not a published version;
   `pathogen_card_checked`, `valid` and `issues` give the check against the pinned pathogen card; `manual` values
   set by hand carry their `source`).
 - Publications: read the section "Publications" of `episerve-data-access` (search by keyword id from

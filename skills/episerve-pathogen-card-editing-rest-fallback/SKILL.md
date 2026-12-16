@@ -42,8 +42,8 @@ Every write takes `?dry_run=true`: the server validates, writes nothing, and the
 | `supersede $Q ev-0012 --by ev-0140` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/pathogen-cards/$Q/records/ev-0012/supersede -d '{"by":"ev-0140"}'` |
 | `include $Q ev-0042` | `curl -fsS "${AUTH[@]}" -X POST $API/pathogen-cards/$Q/records/ev-0042/include` |
 | `review $Q ev-0136 ev-0137` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/pathogen-cards/$Q/review -d '{"records":["ev-0136","ev-0137"],"result":"checked"}'` |
-| `publish $Q` | `curl -fsS "${AUTH[@]}" -X POST $API/pathogen-cards/$Q/publish` |
-| `withdraw $Q --reason R` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/pathogen-cards/$Q/withdraw -d '{"reason":"…"}'` |
+| `publish $Q` (`--major`: add `?bump=major`) | `curl -fsS "${AUTH[@]}" -X POST $API/pathogen-cards/$Q/publish` |
+| `withdraw $Q 1.0 --reason R` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/pathogen-cards/$Q/withdraw -d '{"version":"1.0","reason":"…"}'` |
 | `update $Q FIELDS` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PATCH $API/pathogen-cards/$Q -d '{"notes":"…"}'` |
 | `add-subtype $Q ID NAME` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X POST $API/pathogen-cards/$Q/subtypes -d '{"id":"xbb","name":"Omicron XBB"}'` |
 | `rename-subtype $Q ID NAME` | `curl -fsS "${AUTH[@]}" "${JSON[@]}" -X PATCH $API/pathogen-cards/$Q/subtypes/xbb -d '{"name":"…"}'` |
