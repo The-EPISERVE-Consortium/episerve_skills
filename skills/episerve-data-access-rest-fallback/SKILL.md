@@ -40,6 +40,7 @@ calls below needs a login. Interactive API docs: `$API/docs`, schema `$API/opena
 | `episerve pathogen-card evidence Q… [filters]` | `curl -fsS "$API/pathogen-cards/Q…/evidence?parameter=…&category=…&subtype=…&age=…&sex=…&population=…&include_excluded=true"` |
 | `episerve list scenario-cards [--status all]` | `curl -fsS "$API/scenario-cards?status=all"` (default `published`) |
 | `episerve scenario-card show Q…` | `curl -fsS $API/scenario-cards/Q…` |
+| `episerve scenario-card model-parameters Q… [sir\|seir]` | `curl -fsS $API/scenario-cards/Q…/model-parameters/seir` (default `seir`) |
 | `episerve publication keywords` | `curl -fsS $API/publications/keywords` |
 | `episerve publication list [--keyword K]… [--year Y] [--text T]` | `curl -fsS "$API/publications?keyword=K&year=Y&q=T"` (repeat `keyword`; all must match) |
 | `episerve publication show Q…` | `curl -fsS $API/publications/Q…` (`--commit c`: add `?version=c`) |

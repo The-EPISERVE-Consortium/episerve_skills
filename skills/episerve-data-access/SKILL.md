@@ -199,6 +199,7 @@ set by hand with its source. Runs cannot start from a scenario card yet.
 episerve list scenario-cards                     # cards with a published version; --status draft | all
 episerve scenario-card show Q2455992909918       # the card + validation, incl. the pinned pathogen card
 episerve scenario-card show Q2455992909918 --release 1.0    # a published version; or --commit <commit>
+episerve scenario-card model-parameters Q2455992909918       # R0, D_E, D_I and the start for SEIR; or: ... sir
 episerve pathogen-card pin Q8256210769484        # {"qid", "commit", "version", "sha256"} of the latest published version
 episerve validate scenario-card.json             # a local card file
 ```
@@ -209,6 +210,12 @@ episerve validate scenario-card.json             # a local card file
 - `show` reads the card and checks it against the spec and against the pathogen card it pins
   (`card.pathogen.card`), read at the pinned commit: `pathogen_card_checked` says whether that card could be
   read, `valid` and `issues` give the result. `show` exits with 1 when the card is not valid.
+- `scenario-card model-parameters <QID> [sir|seir]` gives what a compartmental model takes from the scenario. Each
+  input has a `status`: `ready` (a record of the pinned pathogen card), `ready_manual` (set by hand; an "Assumption:
+  ..." source is flagged), `invalid` (read `problems`) or `missing`; `derived` has the rates once `complete` is true.
+  A record with only a median is used, with a warning: quote it as a median. `start` gives the population, the
+  fractions in each state and `effective_susceptible` (vaccination and protection taken off); `not_used` lists what
+  the model leaves out (age groups, vaccination, severity). Nothing is averaged or chosen for you.
 - In `card.pathogen.parameters`, `type: record` names a record of the pinned pathogen card; read it with
   `episerve pathogen-card evidence <pinned QID> --commit <pinned commit> --include-excluded` (the scenario uses
   the card at that commit, not the newest). `type: manual` is a value set by hand: report its `source`, and
