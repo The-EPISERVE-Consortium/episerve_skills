@@ -214,8 +214,9 @@ episerve validate scenario-card.json             # a local card file
   input has a `status`: `ready` (a record of the pinned pathogen card), `ready_manual` (set by hand; an "Assumption:
   ..." source is flagged), `invalid` (read `problems`) or `missing`; `derived` has the rates once `complete` is true.
   A record with only a median is used, with a warning: quote it as a median. `start` gives the population, the
-  fractions in each state and `effective_susceptible` (vaccination and protection taken off); `not_used` lists what
-  the model leaves out (age groups, vaccination, severity). Nothing is averaged or chosen for you.
+  fractions in each state, `effective_susceptible` (vaccination and protection taken off) and `vaccination`
+  (`coverage` and `efficacy`: the protection as one vaccinated share, or null); `not_used` lists what the model
+  leaves out (age groups, severity). Nothing is averaged or chosen for you.
 - In `card.pathogen.parameters`, `type: record` names a record of the pinned pathogen card; read it with
   `episerve pathogen-card evidence <pinned QID> --commit <pinned commit> --include-excluded` (the scenario uses
   the card at that commit, not the newest). `type: manual` is a value set by hand: report its `source`, and
