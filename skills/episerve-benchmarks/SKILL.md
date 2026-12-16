@@ -16,8 +16,9 @@ A benchmark has a QID from the moment it is created and keeps it when it is
 finalized (`qid` in the JSON of `show`, `drafts`, `create`, `copy`). **A new or
 copied draft is public at once**: it is listed in the catalog marked `[draft]`
 and its history is permanent, also after the draft is deleted. A **private
-draft** has `qid: null`; it becomes public only when its creator publishes it,
-and it cannot be copied before that (`409`, "publish it first").
+draft** has `qid: null`. A private draft becomes public, permanently, when its
+creator publishes or finalizes it (finalizing gives it a new QID); it cannot be
+copied before it is published (`409`, "publish it first").
 
 This skill uses the latest `episerve` CLI release. If `episerve benchmark -h`
 fails, the installed client is outdated -- say so and ask for an update rather than working around it.

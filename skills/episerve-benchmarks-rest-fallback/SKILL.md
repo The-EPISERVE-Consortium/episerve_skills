@@ -24,8 +24,8 @@ has its QID (top-level `qid` in the answers) from the moment it is created and k
 private draft has `qid: null` and is named by its number. `GET /benchmarks` lists final benchmarks only.
 
 A new or copied draft is public at once: listed in the catalog marked `[draft]`, with a permanent history (also after
-it is deleted). A private draft becomes public only when its creator publishes it and cannot be copied before that
-(`409`, "publish it first").
+it is deleted). A private draft becomes public, permanently, when its creator publishes or finalizes it (finalizing
+gives it a new QID); it cannot be copied before it is published (`409`, "publish it first").
 
 | CLI | curl |
 |---|---|
