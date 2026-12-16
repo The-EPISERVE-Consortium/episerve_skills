@@ -31,6 +31,9 @@ If the binary is not found and the user does not want to install it, use **`epis
 
 ## Reads (no login needed)
 
+A benchmark is named by the QID of its generated files (`Q1792274309877`) or by its number (`3`); both work in
+every command (client 0.1.32 or newer). A draft has no QID yet: `check`, `update` and `finalize` take the number.
+
 ```bash
 episerve benchmark list                               # final benchmarks + entry counts
 episerve benchmark show 3                             # definition and state

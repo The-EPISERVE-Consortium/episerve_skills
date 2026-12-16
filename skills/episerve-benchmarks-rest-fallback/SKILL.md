@@ -19,6 +19,9 @@ Schema and try-it-out: `$API/docs`, `$API/openapi.json`.
 
 ## Reads (no login)
 
+In every `/benchmarks/{id}` path, `{id}` is the benchmark's number (`3`) or, once it is final, the QID of its
+generated files (`Q1792274309877`). A draft has no QID yet.
+
 | CLI | curl |
 |---|---|
 | `benchmark list` | `curl -fsS $API/benchmarks` |
