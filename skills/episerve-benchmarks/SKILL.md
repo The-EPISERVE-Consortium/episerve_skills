@@ -1,6 +1,6 @@
 ---
 name: episerve-benchmarks
-description: Use only when the request explicitly asks about EPISERVE benchmarks -- list or show benchmarks, read a leaderboard, get the run spec to run a model on a benchmark's pinned data, add a finished model run to a leaderboard, or design (create, check, finalize, copy, retire) a benchmark. Not triggered by default; for plain catalog queries use episerve-data-access and for starting a model run episerve-model-runs.
+description: Use only when the request explicitly asks about EPISERVE benchmarks -- list or show benchmarks, read a leaderboard, get the run spec to run a model on a benchmark's pinned data, add a finished model run to a leaderboard, or design (create, check, finalize, copy, publish, delete, retire) a benchmark. Not triggered by default; for plain catalog queries use episerve-data-access and for starting a model run episerve-model-runs.
 ---
 
 # EPISERVE benchmarks
@@ -11,6 +11,13 @@ range** (what a model may see) and a **reference range** (`test_start` ..
 `test_end`, what forecasts are scored against), and pins ONE lakeFS commit of
 the data once it is final. A model run made from it is an **entry**: scored
 once when added, then ranked on the benchmark's **leaderboard**.
+
+A benchmark has a QID from the moment it is created and keeps it when it is
+finalized (`qid` in the JSON of `show`, `drafts`, `create`, `copy`). **A new or
+copied draft is public at once**: it is listed in the catalog marked `[draft]`
+and its history is permanent, also after the draft is deleted. A **private
+draft** has `qid: null`; it becomes public only when its creator publishes it,
+and it cannot be copied before that (`409`, "publish it first").
 
 This skill uses the latest `episerve` CLI release. If `episerve benchmark -h`
 fails, the installed client is outdated -- say so and ask for an update rather than working around it.
@@ -31,8 +38,9 @@ If the binary is not found and the user does not want to install it, use **`epis
 
 ## Reads (no login needed)
 
-A benchmark is named by the QID of its generated files (`Q1792274309877`) or by its number (`3`); both work in
-every command (client 0.1.32 or newer). A draft has no QID yet: `check`, `update` and `finalize` take the number.
+A benchmark is named by its QID (`Q1792274309877`) or by its number (`3`); both work in every command.
+A private draft has no QID and is named by its number. `benchmark list` shows final benchmarks only;
+drafts are in `benchmark drafts` (needs a token), and `show` of a draft needs a token too.
 
 ```bash
 episerve benchmark list                               # final benchmarks + entry counts
@@ -98,6 +106,8 @@ episerve benchmark update 3 '{"test_end": "2026-08-31"}'   # drafts only; null c
 episerve benchmark check 3                             # read-only: problems, warnings, forecast length, generated columns
 episerve benchmark finalize 3
 episerve benchmark copy 3                              # new draft with the same definition
+episerve benchmark publish 3                           # make a private draft public; permanent
+episerve benchmark delete 3                            # remove a never-finalized draft from the catalog
 episerve benchmark retire 3
 episerve benchmark remove-entry 3 <entry-id>           # soft delete; add-entry again recomputes
 ```
@@ -122,6 +132,16 @@ downloaded copy, run `episerve-validate benchmark-definition.json` (from `pip in
 Take `dataset_qid` from `episerve list datasets`, never invent one.
 
 Rules for the writes:
+- **`create` and `copy` publish their content at once** and its history is permanent:
+  put nothing confidential in a name or description, and do not create trial drafts.
+- **`publish` is irreversible** and makes a private draft public. Do it only when the
+  request explicitly asks for that draft to be published -- never as a step towards
+  something else (e.g. to get past the `409` of a `copy`); report the `409` instead.
+  Only the draft's creator can publish it.
+- **`delete`** removes a draft from the catalog (the history of a public draft stays
+  retrievable). Do it only when the request explicitly asks to delete that draft -- not
+  to clean up on your own. Only the creator or an admin can; a benchmark that was ever
+  finalized is refused (`409`). It does not ask for confirmation.
 - Always run `check` on a draft before `finalize` and stop if it reports
   problems.
 - **`finalize` is irreversible**: it pins whatever the lakeFS head is at that
@@ -130,9 +150,9 @@ Rules for the writes:
   Only the **creator** of a draft can finalize it (the account that created or copied it);
   anyone else gets `403` -- report that instead of trying another way.
 - `retire` hides the benchmark from the lists and blocks new entries; its
-  leaderboard stays readable. Only when asked. Only the benchmark's creator or an admin can retire it or
+  leaderboard stays readable. Retiring a public draft deletes it. Only when asked. Only the benchmark's creator or an admin can retire it or
   change its draft (`403` otherwise); `add-entry` and `remove-entry` are admin-only.
-- There is no delete: removal and retirement are soft.
+- A final benchmark is never deleted: removal of an entry and retirement are soft.
 
 ## Verifying
 

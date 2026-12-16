@@ -1,6 +1,6 @@
 ---
 name: episerve-benchmarks-rest-fallback
-description: Use only when the request explicitly asks about EPISERVE benchmarks (list or show, read a leaderboard, get the run spec, add a run to a leaderboard, design / check / finalize / copy / retire a benchmark) AND the `episerve` CLI is not installed or the user does not want to install it. Same as episerve-benchmarks, done with curl against the REST API. Not triggered by default.
+description: Use only when the request explicitly asks about EPISERVE benchmarks (list or show, read a leaderboard, get the run spec, add a run to a leaderboard, design / check / finalize / copy / publish / delete / retire a benchmark) AND the `episerve` CLI is not installed or the user does not want to install it. Same as episerve-benchmarks, done with curl against the REST API. Not triggered by default.
 ---
 
 # EPISERVE benchmarks -- REST fallback
@@ -19,8 +19,13 @@ Schema and try-it-out: `$API/docs`, `$API/openapi.json`.
 
 ## Reads (no login)
 
-In every `/benchmarks/{id}` path, `{id}` is the benchmark's number (`3`) or, once it is final, the QID of its
-generated files (`Q1792274309877`). A draft has no QID yet.
+In every `/benchmarks/{id}` path, `{id}` is the benchmark's number (`3`) or its QID (`Q1792274309877`). A benchmark
+has its QID (top-level `qid` in the answers) from the moment it is created and keeps it when it is finalized; only a
+private draft has `qid: null` and is named by its number. `GET /benchmarks` lists final benchmarks only.
+
+A new or copied draft is public at once: listed in the catalog marked `[draft]`, with a permanent history (also after
+it is deleted). A private draft becomes public only when its creator publishes it and cannot be copied before that
+(`409`, "publish it first").
 
 | CLI | curl |
 |---|---|
@@ -66,6 +71,8 @@ no right `benchmarks`: report it, don't retry in a loop. Add `-H 'Content-Type: 
 | `benchmark check 3` | `POST $API/benchmarks/3/check` (read-only report) |
 | `benchmark finalize 3` | `POST $API/benchmarks/3/finalize` |
 | `benchmark copy 3` | `POST $API/benchmarks/3/copy` |
+| `benchmark publish 3` | `POST $API/benchmarks/3/publish` (private draft, creator only; permanent) |
+| `benchmark delete 3` | `DELETE $API/benchmarks/3` (never-finalized draft, creator or admin; 204; `409` if it was ever finalized) |
 | `benchmark retire 3` | `POST $API/benchmarks/3/retire` (204, no body) |
 | `benchmark add-entry 3 Q…` | `POST $API/benchmarks/3/entries -d '{"run_qid":"Q…"}'` |
 | `benchmark remove-entry 3 <entry-id>` | `DELETE $API/benchmarks/3/entries/<entry-id>` (soft, 204) |
@@ -83,13 +90,19 @@ the exact schema is `components.schemas.BenchmarkCreate` in `$API/openapi.json`.
 `dataset_qid` from `$API/datasets`, never invent one.
 
 Rules (same as the CLI skill):
+- `create` and `copy` publish their content at once, with a permanent history: nothing
+  confidential in a name or description, no trial drafts.
+- **Publish a private draft only when the request explicitly asks for that draft to be
+  published**; it is irreversible. Never publish to get past the `409` of a `copy`; report it.
+- **Delete a draft only when the request explicitly asks to delete that draft**, never to
+  clean up on your own.
 - Always `check` a draft before `finalize`; stop if it reports problems.
 - **`finalize` is irreversible**: it pins the lakeFS head and makes the benchmark
   immutable. Only when the request says so. Only the draft's creator can do it
   (`403` otherwise; report it).
-- `retire` hides the benchmark and blocks new entries; only when asked. Only the creator or an admin
+- `retire` hides the benchmark and blocks new entries (retiring a public draft deletes it); only when asked. Only the creator or an admin
   can retire it or `PATCH` its draft; `POST …/entries` and `DELETE …/entries/<id>` need an admin (`403` otherwise; report it).
-- No delete: removal and retirement are soft.
+- A final benchmark is never deleted: removal of an entry and retirement are soft.
 - Adding an entry: the run must have succeeded, read exactly the generated input
   file in the stored version, and forecast every observed date in the reference
   range. `404` for an unknown run QID: wait a minute (catalog delay) and retry,
