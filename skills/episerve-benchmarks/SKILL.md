@@ -78,10 +78,14 @@ request but lacks the model.
    <QID> --config '{...}' -o params.json` builds the request: it keeps the
    benchmark's input, SQL and `prediction_*` values, refuses a conflicting
    `--config`, checks the config against the model card and starts nothing.
-3. `episerve run start spec.json` (or `params.json`; a real cluster job -- only when the
+3. If both client and API support it, `episerve run start spec.json --dry-run`
+   (or `params.json`) checks the request and run permission without scheduling a job. It needs a
+   login with the `runs` right. An unchecked model config exits non-zero; inspect
+   the warnings. It does not check the input data, image or execution.
+4. `episerve run start spec.json` (or `params.json`; a real cluster job -- only when the
    request asks; see `episerve-model-runs`). Wait for the run to finish
    and note its run QID.
-4. `episerve benchmark add-entry <id> <run-QID>` (needs the token of an **admin**; others get `403` -- report it).
+5. `episerve benchmark add-entry <id> <run-QID>` (needs the token of an **admin**; others get `403` -- report it).
 
 A run can be added only if it succeeded, read exactly the benchmark's generated
 input file in the stored version and nothing else, and forecasts every observed
