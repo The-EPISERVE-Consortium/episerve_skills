@@ -74,7 +74,11 @@ request but lacks the model.
    `prediction_length` and `prediction_offset`; the model's other required keys
    (commonly `history_length`: the number of input rows) are yours
    to add -- see "The config" in `episerve-model-runs`.
-3. `episerve run start spec.json` (a real cluster job -- only when the
+   Alternatively `episerve run write-config --from-spec spec.json --model
+   <QID> --config '{...}' -o params.json` builds the request: it keeps the
+   benchmark's input, SQL and `prediction_*` values, refuses a conflicting
+   `--config`, checks the config against the model card and starts nothing.
+3. `episerve run start spec.json` (or `params.json`; a real cluster job -- only when the
    request asks; see `episerve-model-runs`). Wait for the run to finish
    and note its run QID.
 4. `episerve benchmark add-entry <id> <run-QID>` (needs the token of an **admin**; others get `403` -- report it).

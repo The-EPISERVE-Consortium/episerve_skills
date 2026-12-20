@@ -46,6 +46,31 @@ Schema of the config (`properties` with `type`, `minimum` / `maximum`, `enum`,
 SQL from `episerve benchmark run-spec <id>` instead (see
 `episerve-benchmarks`) and keep them unchanged.
 
+## Prepare the request -- not a run
+
+`episerve run write-config` writes the request file that `run start` takes. It
+starts nothing, changes nothing on the platform and needs no login, so it is
+safe to run without the explicit go-ahead a start needs. An agent has no
+terminal, so pass every value as an option (it names the missing one and stops
+instead of asking):
+
+```bash
+episerve run write-config --model <model QID or name> \
+  --input 'input.parquet=<lakefs:// URI or DOIP retrieve URL>' \
+  --sql 'input.parquet=SELECT ... FROM df WHERE ...' \
+  --config '{"history_length": 512, "prediction_length": 182}' \
+  -o params.json
+```
+
+`--input <file name>=<address>` repeats for more files; `--sql` pairs by file
+name (leave it out for no query). The config is checked against the model card;
+`valid: null` (no declared parameters) is written with a warning. The input
+files are **not** checked -- columns and format stay yours to verify. An
+address without `?version=` is not pinned in the file; the runner tries to pin
+it at the start. Then `episerve run start params.json` (below). With a
+benchmark: `episerve run write-config --from-spec spec.json --model <QID>
+--config '{...}' -o params.json`.
+
 ## Start a run -- the one write
 
 Treat this like opening a PR: **only** if the request explicitly says to
