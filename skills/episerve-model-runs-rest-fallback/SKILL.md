@@ -44,8 +44,28 @@ benchmark's pinned data, take input and SQL from the run spec
 
 ## Start a run -- the one write
 
+To validate a request without scheduling a run, first verify that the connected
+API advertises the `dry_run` query parameter. Older servers may ignore unknown
+query parameters and start a real run. With a request in `params.json`:
+
+```bash
+if curl -fsS "$API/openapi.json" | jq -e \
+  '.paths["/model-runs"].post.parameters | any(.name == "dry_run" and .in == "query")' >/dev/null; then
+  curl -fsS -X POST "$API/model-runs?dry_run=true" \
+    -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+    --data-binary @params.json
+else
+  echo 'Dry run not advertised; no request submitted.' >&2
+fi
+```
+
+The dry run requires the `runs` right. It returns `config_checked` and warnings;
+if `config_checked` is false, report that the model parameters were not checked.
+It does not check input data, the image or execution. Never use a server that
+does not advertise support for this operation.
+
 Only if the request explicitly says to trigger / start / launch a run. It
-consumes real cluster resources, cannot be undone or dry-run; never fire one
+consumes real cluster resources and cannot be undone; never fire one
 "to test that it works".
 
 ```bash
