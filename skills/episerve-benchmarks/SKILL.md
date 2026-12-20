@@ -74,7 +74,7 @@ request but lacks the model.
    `prediction_length` and `prediction_offset`; the model's other required keys
    (commonly `history_length`: the number of input rows) are yours
    to add -- see "The config" in `episerve-model-runs`.
-3. `episerve trigger-model-run spec.json` (a real cluster job -- only when the
+3. `episerve run start spec.json` (a real cluster job -- only when the
    request asks; see `episerve-model-runs`). Wait for the run to finish
    and note its run QID.
 4. `episerve benchmark add-entry <id> <run-QID>` (needs the token of an **admin**; others get `403` -- report it).

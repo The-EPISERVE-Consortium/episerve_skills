@@ -54,7 +54,7 @@ resources and cannot be undone or dry-run -- never fire one speculatively or
 "to test that it works".
 
 ```bash
-episerve trigger-model-run '{
+episerve run start '{
   "model_image": "ghcr.io/the-episerve-consortium/model__prediction__generic__timesfm",
   "model_tag": "latest",
   "input_data_files": [["<lakefs:// URI or DOIP retrieve URL>", "input.parquet"]],
@@ -102,7 +102,7 @@ older `episerve` without this command: `curl -fsS -X POST
 $EPISERVE_API_URL/models/<model>/check-config -H 'Content-Type: application/json'
 -d '{"config": {...}}'`.
 
-`trigger-model-run` runs the same check and rejects a bad config with `422`,
+`run start` runs the same check and rejects a bad config with `422`,
 listing every violation (`Invalid model config: ...`). The model container
 checks its config too and fails the run a few seconds after the start (for
 example `config.json missing required key: '<name>'`) when the API could not
@@ -117,7 +117,7 @@ retry in a loop.
 
 The run appears in the catalog under its run **QID** only after it finishes,
 which takes about a minute after completion. Until then it is not
-findable by QID; `trigger-model-run`'s `run_id` is a different identifier.
+findable by QID; `run start`'s `run_id` is a different identifier.
 
 ```bash
 episerve list runs          # all runs with status, timestamps, input/output files
