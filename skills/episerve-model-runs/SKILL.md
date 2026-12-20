@@ -62,7 +62,7 @@ episerve run write-config --model <model QID or name> \
   -o params.json
 ```
 
-`--input <file name>=<address>` repeats for more files; `--sql` pairs by file
+`--input <file name>=<address>` repeats for more files (`config.json` is reserved: it is the model's own settings; a DOIP address must be on the host the platform lists for its datasets); `--sql` pairs by file
 name (leave it out for no query). The config is checked against the model card;
 `valid: null` (no declared parameters) is written with a warning. The input
 files are **not** checked -- columns and format stay yours to verify. An
