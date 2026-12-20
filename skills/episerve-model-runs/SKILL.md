@@ -71,11 +71,16 @@ it at the start. Then `episerve run start params.json` (below). With a
 benchmark: `episerve run write-config --from-spec spec.json --model <QID>
 --config '{...}' -o params.json`.
 
+When supported by both the client and API, `episerve run start params.json
+--dry-run` checks the request and run permission without scheduling a job. It
+needs a login with the `runs` right. An unchecked model config exits non-zero;
+inspect the warnings. It does not check the input data, image or execution.
+
 ## Start a run -- the one write
 
 Treat this like opening a PR: **only** if the request explicitly says to
 trigger / start / launch a model run. It consumes real Kubernetes cluster
-resources and cannot be undone or dry-run -- never fire one speculatively or
+resources and cannot be undone -- never fire one speculatively or
 "to test that it works".
 
 ```bash
