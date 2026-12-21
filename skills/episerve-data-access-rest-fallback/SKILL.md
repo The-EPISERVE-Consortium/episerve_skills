@@ -100,6 +100,10 @@ Rules carried over from the CLI skill:
 
 ## Reading only part of a large file
 
+Before querying, read the dataset's catalog record: `resources[].table_schema` (JSON text) of a data file
+lists its columns with their meaning, allowed values and type in the file (`sourceType`: the publisher's type
+where it differs). Filter values must match the type in the file. A file may have no `table_schema`.
+
 For a Parquet (or CSV/TSV) component you often need only some columns or rows. The DOIP HTTP gateway supports
 HTTP range requests, so DuckDB can query the file in place and fetch only the bytes it needs, instead of
 downloading it whole with `curl -o`:
